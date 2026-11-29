@@ -1,6 +1,18 @@
 {
-  "status": "connection_test",
-  "message": "NEXUS GitHub report test",
-  "returncode": 0,
-  "reported_at": "2026-11-29 21:54:45"
+  "status": "nexus_diagnostic",
+  "checks": {
+    "worker_exists": true,
+    "worker_syntax_ok": true,
+    "agent_exists": true,
+    "agent_syntax_ok": true,
+    "report_exists": true,
+    "report_syntax_ok": true,
+    "worker_calls_report": true,
+    "worker_uses_stdin_devnull": true,
+    "worker_marks_jobs_done": true,
+    "agent_has_interactive_input": true,
+    "gemini_key_exists": "[REDACTED]",
+    "github_report_script_exists": true
+  },
+  "reported_at": "2026-11-29 21:57:51"
 }
