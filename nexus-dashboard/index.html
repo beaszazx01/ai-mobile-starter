@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS Dashboard</title>
+<style>
+body{background:#0b1020;color:#e6edf7;font-family:system-ui;margin:0;padding:20px}
+main{max-width:850px;margin:auto}
+h1{color:#7dd3fc}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#151e32;border:1px solid #273650;padding:16px;border-radius:12px}
+.label{color:#9aabc4;font-size:13px}
+.value{font-size:21px;font-weight:bold;margin-top:8px;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+small{color:#9aabc4}
+</style>
+</head>
+<body>
+<main>
+<h1>NEXUS / SYSTEM DASHBOARD</h1>
+<small id="updated">กำลังโหลดสถานะ...</small>
+<div class="grid">
+<div class="card"><div class="label">System</div><div class="value" id="system">UNKNOWN</div></div>
+<div class="card"><div class="label">Agent</div><div class="value" id="agent">UNKNOWN</div></div>
+<div class="card"><div class="label">Gemini API</div><div class="value" id="gemini">UNKNOWN</div></div>
+<div class="card"><div class="label">Last Task</div><div class="value" id="task">UNKNOWN</div></div>
+<div class="card"><div class="label">Tests</div><div class="value" id="tests">UNKNOWN</div></div>
+<div class="card"><div class="label">Git Sync</div><div class="value" id="sync">UNKNOWN</div></div>
+</div>
+<div class="card"><div class="label">Latest Error</div><pre id="error">ไม่มีข้อมูล</pre></div>
+<div class="card"><div class="label">Safety</div><pre id="safety">UNKNOWN</pre></div>
+</main>
+<script>
+async function refresh(){
+ try{
+  const r=await fetch('./latest.json?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const d=await r.json();
+  const set=(id,v)=>document.getElementById(id).textContent=v??'UNKNOWN';
+  set('system',d.system_status);
+  set('agent',d.agent_status);
+  set('gemini',d.gemini_status);
+  set('task',d.last_task);
+  set('tests',d.test_status);
+  set('sync',d.last_sync);
+  set('error',d.last_error||'None');
+  set('safety',JSON.stringify(d.safety||{},null,2));
+  set('updated','Last update: '+(d.updated_at||'UNKNOWN'));
+ }catch(e){
+  document.getElementById('updated').textContent='โหลดสถานะไม่สำเร็จ: '+e.message;
+ }
+}
+refresh();
+setInterval(refresh,30000);
+</script>
+</body>
+</html>

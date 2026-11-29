@@ -1,0 +1,16 @@
+{
+  "system_status": "UNKNOWN",
+  "agent_status": "UNKNOWN",
+  "gemini_status": "UNKNOWN",
+  "last_task": "No tasks reported",
+  "test_status": "UNKNOWN",
+  "last_sync": "Not synced",
+  "last_error": "Initial status. Waiting for Termux heartbeat.",
+  "updated_at": "Not yet reported",
+  "safety": {
+    "execution_enabled": false,
+    "publishing_enabled": false,
+    "main_branch_protected_by_agent": true,
+    "ai_direct_github_write": false
+  }
+}
