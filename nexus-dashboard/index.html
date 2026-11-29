@@ -14,16 +14,18 @@ h1{color:#7dd3fc}
 .value{font-size:21px;font-weight:bold;margin-top:8px;overflow-wrap:anywhere}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}
 small{color:#9aabc4}
+#freshness{padding:12px;border-radius:10px;margin:12px 0;background:#332c1c;color:#ffd98a}
 </style>
 </head>
 <body>
 <main>
 <h1>NEXUS / SYSTEM DASHBOARD</h1>
 <small id="updated">กำลังโหลดสถานะ...</small>
+<div id="freshness" role="status">กำลังตรวจความสดของข้อมูล...</div>
 <div class="grid">
 <div class="card"><div class="label">System</div><div class="value" id="system">UNKNOWN</div></div>
 <div class="card"><div class="label">Agent</div><div class="value" id="agent">UNKNOWN</div></div>
-<div class="card"><div class="label">Gemini API</div><div class="value" id="gemini">UNKNOWN</div></div>
+<div class="card"><div class="label">Gemini API (reported)</div><div class="value" id="gemini">UNKNOWN</div></div>
 <div class="card"><div class="label">Last Task</div><div class="value" id="task">UNKNOWN</div></div>
 <div class="card"><div class="label">Tests</div><div class="value" id="tests">UNKNOWN</div></div>
 <div class="card"><div class="label">Git Sync</div><div class="value" id="sync">UNKNOWN</div></div>
@@ -38,21 +40,23 @@ async function refresh(){
   if(!r.ok)throw new Error('HTTP '+r.status);
   const d=await r.json();
   const set=(id,v)=>document.getElementById(id).textContent=v??'UNKNOWN';
-  set('system',d.system_status);
-  set('agent',d.agent_status);
-  set('gemini',d.gemini_status);
-  set('task',d.last_task);
-  set('tests',d.test_status);
-  set('sync',d.last_sync);
-  set('error',d.last_error||'None');
-  set('safety',JSON.stringify(d.safety||{},null,2));
-  set('updated','Last update: '+(d.updated_at||'UNKNOWN'));
+  set('system',d.system_status);set('agent',d.agent_status);set('gemini',d.gemini_status);
+  set('task',d.last_task);set('tests',d.test_status);set('sync',d.last_sync);
+  set('error',d.last_error||'None');set('safety',JSON.stringify(d.safety||{},null,2));
+  const stamp=d.updated_at?new Date(d.updated_at):null;
+  const age=stamp&&!Number.isNaN(stamp.getTime())?Math.max(0,Date.now()-stamp.getTime()):null;
+  const minutes=age===null?null:Math.floor(age/60000);
+  set('updated','Last update: '+(stamp&&!Number.isNaN(stamp.getTime())?stamp.toLocaleString():'UNKNOWN'));
+  const box=document.getElementById('freshness');
+  if(minutes===null)box.textContent='ไม่ทราบเวลารายงาน — สถานะทั้งหมดถือว่ายังไม่ยืนยัน';
+  else if(minutes>10)box.textContent='ข้อมูลเก่า ('+minutes+' นาที) — สถานะไม่ใช่ข้อมูลสด';
+  else box.textContent='รายงานอัปเดต '+minutes+' นาทีที่แล้ว — Gemini ONLINE เป็นสถานะรายงาน ไม่ใช่ผลทดสอบ Generate';
  }catch(e){
   document.getElementById('updated').textContent='โหลดสถานะไม่สำเร็จ: '+e.message;
+  document.getElementById('freshness').textContent='ไม่สามารถยืนยันความสดของข้อมูลได้';
  }
 }
-refresh();
-setInterval(refresh,30000);
+refresh();setInterval(refresh,30000);
 </script>
 </body>
 </html>
