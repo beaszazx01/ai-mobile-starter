@@ -2,11 +2,11 @@
   "system_status": "DIAGNOSTIC_COMPLETE",
   "agent_status": "UNKNOWN",
   "gemini_status": "ONLINE",
-  "last_task": "20261129-233859-c7ec33 / failed",
+  "last_task": "20261130-222433-smoke / proposal_ready",
   "test_status": "UNKNOWN",
   "last_sync": "Not synced",
   "last_error": "None",
-  "updated_at": "2026-11-30T15:23:43.430592+00:00",
+  "updated_at": "2026-11-30T15:28:46.941905+00:00",
   "safety": {
     "execution_enabled": false,
     "publishing_enabled": false,
