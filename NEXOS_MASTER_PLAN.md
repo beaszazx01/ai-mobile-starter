@@ -106,3 +106,11 @@ Progress targets are planning markers only—not verified completion percentages
 
 ## 10. Definition of Complete
 The system is complete only when Phase 8 end-to-end acceptance passes, the supported ChatGPT-to-Termux channel is verified, tasks execute within approved sandbox limits, tests and QA decisions are evidence-backed, revisions and recovery are bounded, audit history is intact, and safety controls are verified. No completion claim without recorded proof.
+
+## 11. Phase 1–5: ทำ Core, Worker, Task Engine, Sandbox และ QA ให้เสถียร
+Phase 6: ทำ Gateway ให้ ChatGPT และ NEXOS ติดต่อกันได้ถาวร
+Phase 7: Recovery, Reconnect, Health Monitoring
+Phase 8: ทดสอบ Full E2E จนครบ Acceptance
+Mobile APK: สร้างแอป Android เป็น Control Panel เชื่อมกับ Gateway ที่ผ่านการทดสอบแล้ว
+ทดสอบ APK กับระบบจริง และสร้างไฟล์ APK สำหรับติดตั้ง
+เพิ่มแผนการนี้เข้า master plan
