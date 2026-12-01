@@ -114,3 +114,11 @@ Phase 8: ทดสอบ Full E2E จนครบ Acceptance
 Mobile APK: สร้างแอป Android เป็น Control Panel เชื่อมกับ Gateway ที่ผ่านการทดสอบแล้ว
 ทดสอบ APK กับระบบจริง และสร้างไฟล์ APK สำหรับติดตั้ง
 เพิ่มแผนการนี้เข้า master plan
+9. Immediate Next Actions (Read-Only First)
+1. Refresh current repo and Termux state safely; establish what is actually running and what files/changes exist.
+2. Trace and document duplicate Bridge/Worker launch paths and PID/lock handling.
+3. Review Dispatcher polling/retry/timeout/idempotency and safe stop/start behavior.
+4. Produce Phase 1 findings and evidence; do not enable Watchdog before the Phase 1 gate is approved.
+5. Continue phases sequentially, with evidence and explicit gates; do not skip ahead.
+10. Definition of Complete
+The system is complete only when Phase 8 end-to-end acceptance passes, the supported ChatGPT-to-Termux channel is verified, tasks execute within approved sandbox limits, tests and QA decisions are evidence-backed, revisions and recovery are bounded, audit history is intact, and safety controls are verified. No completion claim without recorded proof.
