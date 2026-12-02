@@ -812,6 +812,89 @@ Phase 6 Gate
 
 
 
+6.2 NEXUS Mobile Device Integration
+
+Status: PLANNED — Initial Termux:API discovery evidence recorded.
+This is an optional mobile-device integration module. It does not
+replace the Phase 9 native APK or change the acceptance criteria
+or status of Phases 1–9.
+
+Objective:
+Connect an authorized Android device to the existing NEXUS Gateway/Core
+for limited device telemetry and explicitly approved device capabilities.
+
+Architecture:
+
+Android Termux:API / Mobile Agent → Authenticated NEXUS Gateway/Core
+→ Existing authorization and audit controls
+
+Scope:
+- Battery monitoring and device health telemetry.
+- Optional sensor readings, including motion, orientation, light,
+  proximity, pressure, and step information where supported.
+- Notification integration with explicit user authorization.
+- Optional camera and location capabilities, disabled unless explicitly
+  requested and permitted by the Android user.
+- Device identity, connection health, and integration status reporting.
+
+Initial device discovery evidence — 2026-12-02:
+- Termux package termux-api 0.60.1 is installed.
+- Battery API command was executed successfully and returned battery data.
+- Sensor discovery command listed available device sensors.
+- Battery, notification, location, camera-info, sensor, and clipboard
+  command-line tools were found.
+- Actual sensor readings, camera operation, location access, and
+  notification delivery have NOT yet been verified.
+- This evidence confirms local API availability only; it does not
+  establish Gateway integration or production readiness.
+
+Security and privacy requirements:
+- Use authenticated, encrypted communication with the existing Gateway.
+- Enforce device pairing, authorization, least privilege, and audit logging.
+- Do not expose arbitrary shell execution, unrestricted filesystem access,
+  or unrestricted service control through the mobile interface.
+- Request Android permissions only when a feature is explicitly enabled.
+- Do not capture camera images, track location, or collect sensor data
+  continuously without explicit user authorization.
+- Minimize telemetry, protect credentials, and redact secrets from logs.
+- Respect permission denial and revocation; fail closed on authorization
+  or communication errors.
+- Do not start, stop, or restart existing NEXUS services as a side effect
+  of mobile-device monitoring.
+
+Implementation sequence:
+1. Verify Termux:API capabilities with read-only tests.
+2. Define the minimal device telemetry schema and Gateway API contract.
+3. Implement battery and device-health reporting first.
+4. Add optional sensor and notification features behind explicit permissions.
+5. Add camera and location only when separately approved and required.
+6. Test authentication, authorization, permission denial/revocation,
+   data minimization, offline behavior, and audit logging.
+7. Integrate through the existing Gateway without creating a parallel
+   task engine or bypassing existing approval controls.
+8. Record end-to-end evidence before declaring any feature accepted.
+
+Mobile Integration Gate:
+[ ] Device pairing and authentication verified
+[ ] Gateway API contract and telemetry schema documented
+[ ] Battery telemetry verified end-to-end
+[ ] Device health reporting verified
+[ ] Sensor readings verified on the target device
+[ ] Notification delivery and authorization verified
+[ ] Camera access tested only with explicit permission
+[ ] Location access tested only with explicit permission
+[ ] Permission denial and revocation handled safely
+[ ] Encryption, least privilege, and audit logging verified
+[ ] Offline and failure behavior tested
+[ ] No arbitrary shell or unrestricted service control exposed
+[ ] End-to-end mobile-to-Gateway evidence recorded
+
+Relationship to Phase 9:
+This module is an optional device integration capability.
+It does not replace the Phase 9 NEXUS Mobile Control Panel APK,
+does not weaken Phase 9 real-device acceptance requirements,
+and does not automatically mark Phase 6 or Phase 9 as passed.
+
 Phase 7 — Reliability & Recovery
 
 
@@ -1508,7 +1591,7 @@ Path:
 Current verified SHA256:
 
 
-9adec6aeed682ff6101091e118640ad054fe80b59a47bd46dc82c5f0d13ef02e
+255eb25cef4e205f632b1d4937de6d25919aaccdbfbdaafe5d9b7e8988bb231d
 
 
 Controller syntax check:
@@ -1523,26 +1606,21 @@ Start guard:
 PASS — starting without NEXOS_ACTIVATE=YES is blocked with exit code 2.
 
 
-Service status last verified:
+Service status — latest available evidence (2026-12-02):
+
+Bridge: PID 16926 was reported RUNNING in the 13:37 Phase 1 report.
+Worker: STOPPED in that report.
+Dispatcher: STOPPED in that report.
+Watchdog: OFF in that report.
+
+A later Termux ps query returned NO_MATCHING_PROCESS. Because that output
+may not reliably expose command arguments on this Termux environment, the
+current live state is UNVERIFIED pending /proc and Controller status checks.
 
 
 
 
-Bridge: STOPPED
-
-
-Worker: STOPPED
-
-
-Dispatcher: STOPPED
-
-
-Watchdog: OFF
-
-
-
-
-Services must remain OFF until activation is explicitly approved.
+Do not start, stop, restart, or otherwise disturb existing live services without explicit approval. Watchdog remains OFF.
 
 
 Controller Changes Already Applied Locally
@@ -1785,6 +1863,48 @@ Keep Phase 9 as the final mobile delivery phase.
 Do not declare completion prematurely.
 
 
+
+
+
+
+10. LATEST VERIFIED PROGRESS UPDATE — 2026-12-02
+
+Master Plan / GitHub:
+- NEXUS GPT Connector section 6.1 is present in this Master Plan.
+- The Connector documentation update was committed and read back from GitHub successfully.
+- Verified commit: 25ed9b9ac8b01e2d0612dae482c1037175b3f320
+- Connector implementation, deployment, security verification, and end-to-end acceptance are NOT complete. Phase 6 remains NOT PASSED.
+
+Phase 1 evidence:
+- Latest Phase 1 report: reports/phase1-final-20261202-133616/phase1-report.txt
+- Report result: PASS=14, FAIL=0, BLOCKED=4; PHASE1_FINAL=PARTIAL.
+- Controller shell syntax check passed.
+- Controller safeguards and isolated rollback harness passed static/offline checks.
+- Reliability regression tests: 3 passed.
+- Dispatcher regression tests: 7 passed.
+- Isolated OS lock exclusion and reacquisition passed.
+- Backup integrity and isolated restore checks passed.
+- These results do not establish live Bridge crash/restart recovery or live Controller rollback.
+
+Outstanding Phase 1 work:
+- Live Bridge crash/restart recovery remains UNVERIFIED/BLOCKED; do not disturb the existing Bridge without explicit approval.
+- Controller rollback against real services remains UNVERIFIED/BLOCKED.
+- Current process state must be reconciled using Controller status and /proc because the 13:37 report recorded Bridge PID 16926, while a later ps query returned no matching process.
+- Watchdog remains OFF.
+- Function Registry was generated locally at reports/phase1-final-20261202-133616/function-registry.md. Remote publication has NOT been verified and requires separate explicit approval.
+- The earlier Phase 1 report is historical evidence and must not be treated as a fresh runtime verification.
+
+Current phase status:
+- Phase 1 — IN PROGRESS / NOT PASSED.
+- Phases 2–9 — NOT PASSED.
+- Overall project completion — NOT 100%.
+
+Next actions:
+1. Reconcile current Bridge, Worker, Dispatcher, and Watchdog state using read-only checks.
+2. Review and refresh Phase 1 evidence without starting, stopping, or restarting services.
+3. Complete isolated tests that do not affect live services.
+4. Obtain explicit approval before any live recovery/rollback test or Function Registry publication.
+5. Reassess Phase 1 Gate only after the required evidence is available.
 
 
 END OF MASTER PLAN UPDATE
