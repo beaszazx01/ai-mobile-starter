@@ -666,6 +666,71 @@ Phase 6 — ChatGPT Gateway
 
 Objective: Establish the supported ChatGPT-to-NEXOS task communication channel.
 
+6.1 NEXUS GPT Connector
+
+Objective:
+Provide an authenticated, supported interface for ChatGPT to communicate with the existing NEXOS Gateway/Core and retrieve task and system information. The Connector is an adapter only; it must reuse existing infrastructure.
+
+Architecture:
+
+ChatGPT → NEXUS GPT Connector → Secure Gateway/Core → GitHub Task Protocol → Dispatcher → Bridge → Worker → Report → ChatGPT
+
+Scope:
+
+- Read system health and service status.
+- Submit tasks through the existing GitHub Task Protocol.
+- Retrieve task state, progress, reports, and approved evidence.
+- Return structured results and errors with stable request, session, and task IDs.
+- Publish only documented and explicitly allowed API operations.
+
+Architecture constraints:
+
+- Reuse the existing Core, Gateway, task schema, authorization, audit trail, Dispatcher, Bridge, and Worker.
+- Do not create a second task engine, independent queue, parallel Worker, or alternate execution path.
+- Never expose direct Termux shell, arbitrary command execution, unrestricted filesystem access, or unrestricted service control.
+- Preserve the existing approval_required and execution_enabled controls.
+
+Security requirements:
+
+- HTTPS for deployed connections.
+- Server-side authentication, authorization, and least-privilege operation allowlists.
+- Keep secrets in protected server/device storage; never expose them in prompts, source code, schemas, or logs.
+- Validate request schemas, payload sizes, task types, and permitted paths.
+- Apply rate limits, timeouts, idempotency, replay protection, and bounded polling.
+- Redact secrets and record security-relevant actions in the audit trail.
+- Fail closed on authentication, authorization, validation, or dependency failures.
+- Do not interrupt or restart existing Bridge or other running services during Connector implementation.
+
+Implementation sequence:
+
+1. Inspect existing Core/Gateway endpoints, task schema, authentication, authorization, and deployment.
+2. Document and version the minimal API contract (OpenAPI or supported connector/action schema).
+3. Implement only the required read-status, submit-task, get-task, and get-report adapter operations.
+4. Run offline/mock tests for authentication, authorization, schema validation, secret redaction, idempotency, rate limits, timeouts, error mapping, and forbidden operations.
+5. Deploy to an isolated HTTPS test environment.
+6. Connect ChatGPT through a supported connector or GPT Actions after verifying current platform requirements.
+7. Verify the complete ChatGPT-to-Core-to-task-to-report round trip.
+8. Obtain explicit approval before production activation.
+
+Connector Gate:
+
+[ ] Existing Core/Gateway API and authorization inspected
+[ ] Versioned API contract documented
+[ ] HTTPS, authentication, and least privilege verified
+[ ] Operation allowlist and server-side authorization verified
+[ ] No direct shell, arbitrary filesystem, or unrestricted Termux access
+[ ] Existing task schema and approval controls enforced
+[ ] Task submission, status, and report retrieval verified
+[ ] Secret redaction and audit trail verified
+[ ] Payload validation, rate limits, timeouts, and idempotency tested
+[ ] Offline/mock security and failure tests passed
+[ ] Isolated HTTPS deployment verified
+[ ] ChatGPT-to-Core-to-task-to-report round trip verified
+[ ] Production activation explicitly approved
+
+The Connector is a Phase 6 deliverable and may provide the supported interface for the Phase 9 mobile client. It does not replace or weaken any Phase 9 real-device acceptance criteria.
+
+
 
 Required flow:
 
@@ -708,6 +773,14 @@ Phase 6 Gate
 
 
 
+
+[ ] NEXUS GPT Connector API contract documented
+
+[ ] Connector authentication and authorization verified
+
+[ ] Connector security and offline tests passed
+
+[ ] Connector task/status/report round trip verified
 
 [ ] ChatGPT submission works
 
