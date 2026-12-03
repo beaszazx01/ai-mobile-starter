@@ -1701,81 +1701,59 @@ Historical passing tests do not automatically pass an entire Phase.
 
 7. IMMEDIATE NEXT TASK
 
+PRIORITY 0 — DIRECT CHATGPT TO NEXOS GATEWAY
 
-Continue Phase 1 from the latest verified point.
+Primary objective:
+Allow ChatGPT to submit and track NEXOS tasks through the existing Gateway
+without requiring the user to copy commands into Termux or copy results back.
 
+Approved development scope is tracked in GitHub Issue #7:
+https://github.com/beaszazx01/ai-mobile-starter/issues/7
 
-Priorities:
+Implementation order:
+1. Verify the supported ChatGPT integration method and its account requirements.
+2. Inspect the existing Gateway endpoints, authentication, canonical task schema,
+   Dispatcher, Bridge, Worker, and report retrieval paths.
+3. Define the smallest secure API contract required for task submission,
+   task status, and report retrieval.
+4. Connect ChatGPT through a supported Connector or GPT Action to the existing
+   Gateway. Do not create a parallel queue, task engine, or Worker.
+5. Test authentication, authorization, schema validation, secret redaction,
+   idempotency, duplicate requests, invalid inputs, and failure handling.
+6. Verify task submission and Request ID retrieval without enabling execution.
+7. Verify status and report retrieval.
+8. Complete an isolated end-to-end round-trip test and record evidence.
+9. Obtain separate explicit approval before production activation.
 
+Safety boundaries:
+- execution_enabled=false and approval_required=true remain in force.
+- Do not start, stop, or restart production services without explicit approval.
+- Do not enable arbitrary shell execution or unrestricted filesystem access.
+- Do not merge or deploy without separate explicit approval.
+- Preserve the canonical task protocol and existing architecture.
 
+Priority 1 — PHASE 1 COMPLETION
 
+After Priority 0 is unblocked or completed, resume the remaining Phase 1 work:
+- Reconcile Bridge, Worker, Dispatcher, Controller, and Watchdog state.
+- Complete isolated Controller and reliability regression tests.
+- Verify:
+  - Status with all services stopped.
+  - Start guard and existing-process preflight.
+  - Duplicate start rejection.
+  - Start failure handling.
+  - Stop behavior.
+  - Watchdog guard.
+  - PID mismatch detection.
+  - Safe failure behavior.
+- Fix only demonstrated defects.
+- Run all offline tests and review Phase 1 Gate evidence.
+- Do not activate live services without approval.
+- Obtain explicit approval before live Bridge recovery, real-service rollback,
+  or remote Function Registry publication.
+- Reassess the Phase 1 Gate only when all required evidence is available.
 
-Review existing Controller hardening changes.
-
-
-Verify the exact process matching behavior on Termux.
-
-
-Review the startup preflight and startup failure handling.
-
-
-Inspect stale PID file behavior.
-
-
-Add a minimal offline Controller test harness if no reusable test suite exists.
-
-
-Test:
-
-
-
-Status with all services stopped
-
-
-Start guard
-
-
-Existing process preflight
-
-
-Duplicate start rejection
-
-
-Start failure
-
-
-Stop behavior
-
-
-Watchdog guard
-
-
-PID mismatch
-
-
-Safe failure behavior
-
-
-
-
-
-
-Fix only demonstrated defects.
-
-
-Run all offline tests.
-
-
-Review the Phase 1 Gate evidence.
-
-
-Do not activate live services without approval.
-
-
-
-
-Continue one Termux command batch at a time and wait for the output before issuing the next batch.
-
+Continue one Termux command batch at a time and verify each result before proceeding.
 
 
 8. MASTER PLAN COMPLETION DEFINITION
@@ -1906,6 +1884,92 @@ Next actions:
 4. Obtain explicit approval before any live recovery/rollback test or Function Registry publication.
 5. Reassess Phase 1 Gate only after the required evidence is available.
 
+
+
+11. LATEST VERIFIED PROGRESS UPDATE — 2026-12-03
+
+Phase 6 — Gateway Intake Evidence:
+
+Verified on 2026-12-03:
+
+A. Authenticated Gateway smoke test:
+- Public HTTPS request reached the existing NEXOS Gateway through a temporary SSH tunnel.
+- Authenticated POST /task returned HTTP 202.
+- Request ID: public-auth-smoke-20261203-02.
+- The canonical Dispatcher Outbox contained the corresponding queued JSON.
+- execution_enabled=false and publishing_enabled=false.
+- Unauthenticated POST /task returned HTTP 401.
+- Gateway logs recorded the authenticated HTTP 202 and unauthenticated HTTP 401.
+
+B. ChatGPT-prepared task submission:
+- ChatGPT prepared a task payload and the user submitted it from Termux using curl.
+- Public HTTPS POST /task returned HTTP 202.
+- Request ID: nexos-resume-20261203-1024.
+- Gateway response returned status=queued and the same Request ID.
+- The canonical Outbox file dispatcher/outbox/nexos-resume-20261203-1024.json was verified.
+- Verified fields: status=queued, execution_enabled=false, publishing_enabled=false.
+- Bridge, Worker, Dispatcher, and Watchdog processes were absent during the safety check.
+
+Evidence boundary:
+- HTTPS tunnel → Gateway → authentication → canonical Dispatcher Outbox intake is VERIFIED.
+- ChatGPT can prepare a task that is submitted through a user-executed Termux command.
+- Direct ChatGPT-to-Gateway invocation without user-mediated command execution is NOT VERIFIED.
+- Task execution, Bridge routing, result/report retrieval, and ChatGPT-to-task-to-report round trip remain NOT VERIFIED.
+- The temporary SSH tunnel is not a persistent production deployment.
+- HTTP 403 responses from earlier attempts were rejected before Gateway intake and did not create the verified Outbox task.
+- No production activation or service lifecycle change was performed.
+
+Phase 6 status:
+- Authenticated Gateway intake smoke test — VERIFIED.
+- ChatGPT-prepared task accepted by Gateway — VERIFIED.
+- Automated ChatGPT Connector and full task/status/report round trip — NOT VERIFIED.
+- Phase 6 — NOT PASSED.
+- Production activation — NOT APPROVED.
+
+Next actions:
+1. Verify supported ChatGPT integration methods and account requirements.
+2. Implement the smallest supported Connector adapter using the existing Gateway and task protocol.
+3. Test task submission and status/report retrieval without enabling execution.
+4. Complete Connector security and end-to-end acceptance tests.
+5. Obtain separate explicit approval before production activation.
+
+12. LATEST VERIFIED PROGRESS UPDATE — 2026-12-03
+
+Priority 0 — Direct ChatGPT to NEXOS Gateway:
+- GitHub Issue #7 is OPEN and its development scope is approved.
+- Authenticated HTTPS Gateway intake returned HTTP 202 and a Request ID.
+- The canonical Dispatcher Outbox contained the accepted task.
+- Unauthenticated Gateway intake returned HTTP 401.
+- A ChatGPT-prepared task was submitted by a user-executed Termux command and
+  accepted by the Gateway with status=queued.
+- Direct ChatGPT-to-Gateway invocation without user-mediated Termux execution
+  is NOT VERIFIED.
+- Autonomous Worker execution, Bridge routing, report retrieval, and the complete
+  ChatGPT-to-task-to-report round trip are NOT VERIFIED.
+- Priority 0 is the immediate project priority. Phase 6 remains NOT PASSED.
+
+Phase 1 — Latest local report:
+- Report: ~/nexus-v3/reports/phase1-final-20261203-182449/phase1-report.txt
+- Result: PASS=14, FAIL=0, BLOCKED=4.
+- PHASE1_FINAL=PARTIAL; offline checks passed, live/remote gates remain blocked.
+- Dispatcher regression tests: 7 passed.
+- Recognized safe service state: Bridge, Worker, Dispatcher STOPPED; Watchdog OFF.
+- No stale Bridge PID file was detected.
+- Live Bridge crash/restart recovery and Controller rollback against real services
+  remain unverified. Phase 1 is IN PROGRESS / NOT PASSED.
+
+Repository state at this update:
+- Local branch: nexus-reconcile-20261203.
+- Local HEAD and origin/nexus-dashboard were both observed at d07f82c.
+- Existing local progress additions and unrelated untracked files are preserved.
+- No production service lifecycle operation was performed.
+
+Next actions:
+1. Implement and test the supported direct ChatGPT-to-Gateway integration.
+2. Verify status and report retrieval through the same integration.
+3. Complete isolated end-to-end and security tests.
+4. Update this plan only with newly verified evidence.
+5. Resume remaining Phase 1 gates without unsafe live operations.
 
 END OF MASTER PLAN UPDATE
 
