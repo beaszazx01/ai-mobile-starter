@@ -267,6 +267,23 @@ Never report unverified tasks as completed.
 
 
 
+2.8 GitHub Write Channel and Supporting Asset Inventory
+
+All repository write operations must use Termux as the standard channel:
+- Create and switch branches through Git in Termux.
+- Create or modify repository files in the approved Termux worktree.
+- Review diffs and run relevant checks before committing.
+- Commit and push through Termux.
+- ChatGPT acts as supervisor and reviewer; it does not write repository files through GitHub write APIs.
+- Every write remains subject to the existing scope and approval requirements.
+
+Supporting asset inventory:
+https://github.com/beaszazx01/ai-mobile-starter/blob/nexos-master-plan-assets/NEXOS_MASTER_PLAN_ASSETS.md
+
+The inventory is a supporting reference, not a replacement for this Master Plan. Reuse listed assets only after inspecting their current implementation and verifying compatibility.
+
+The standalone Gateway prototype and its separate JSONL queue at ~/.config/nexus/inbox.jsonl are not part of the active architecture and are not approved for production use. Preserve the prototype as a reference. Any future Gateway integration requires security review and an approved Gate, and must adapt the canonical NEXOS task flow without introducing a second queue, task engine, or Worker.
+
 3. MASTER ROADMAP
 
 
