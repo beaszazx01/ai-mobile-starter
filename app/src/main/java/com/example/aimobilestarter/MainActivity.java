@@ -2,6 +2,9 @@ package com.example.aimobilestarter;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Build;
+import android.graphics.Insets;
+import android.view.WindowInsets;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.view.Gravity;
@@ -57,6 +60,12 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
+        getWindow().setSoftInputMode(
+            android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+        );
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+        }
         showPage("แชตใหม่");
     }
 
@@ -134,9 +143,33 @@ public class MainActivity extends Activity {
         else buildSettings();
 
         setContentView(root);
+        applyWindowInsets(root);
 
         if (page.equals("งาน NEXOS")) {
             refreshGatewayStatus();
+        }
+    }
+
+    void applyWindowInsets(View target) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            target.setOnApplyWindowInsetsListener((view, insets) -> {
+                Insets bars = insets.getInsets(
+                    WindowInsets.Type.systemBars()
+                );
+                Insets ime = insets.getInsets(
+                    WindowInsets.Type.ime()
+                );
+                view.setPadding(
+                    bars.left,
+                    bars.top,
+                    bars.right,
+                    Math.max(bars.bottom, ime.bottom)
+                );
+                return insets;
+            });
+            target.requestApplyInsets();
+        } else {
+            target.setFitsSystemWindows(true);
         }
     }
 
