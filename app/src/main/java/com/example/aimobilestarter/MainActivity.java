@@ -3,167 +3,499 @@ package com.example.aimobilestarter;
 import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
-import android.text.InputType;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Handler;
+import android.os.Looper;
 import org.json.JSONObject;
-import org.json.JSONArray;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 
 public class MainActivity extends Activity {
-    EditText keyInput, promptInput;
-    TextView output;
-    Button sendButton;
+    final int BG = Color.rgb(33, 33, 33);
+    final int PANEL = Color.rgb(42, 42, 42);
+    final int TEXT = Color.rgb(240, 240, 240);
+    final int MUTED = Color.rgb(165, 165, 165);
+    final int ACCENT = Color.rgb(16, 163, 127);
+
+    LinearLayout root, header, body, messages, composer;
+    ScrollView chatScroll;
+    EditText prompt;
+    Spinner modelPicker;
+    String currentPage = "แชตใหม่";
+    String[] providers = {
+        "Gemini",
+        "Groq",
+        "OpenRouter",
+        "Cloudflare Workers AI"
+    };
+
+    private static final String GATEWAY =
+        "http://127.0.0.1:8765";
+
+    private final Handler mainHandler =
+        new Handler(Looper.getMainLooper());
+
+    private ExecutorService gatewayExecutor;
+    private TextView gatewayStatus;
+    private TextView taskStatus;
+    private Button gatewayRefresh;
+    private int gatewayRequestId = 0;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(32, 35, 32, 30);
-        root.setBackgroundColor(Color.rgb(18, 18, 24));
-
-        TextView title = new TextView(this);
-        title.setText("AI MOBILE BUILDER");
-        title.setTextSize(25);
-        title.setTextColor(Color.WHITE);
-        title.setGravity(Gravity.CENTER);
-        root.addView(title);
-
-        TextView subtitle = new TextView(this);
-        subtitle.setText("สร้างแอปด้วย AI");
-        subtitle.setTextColor(Color.LTGRAY);
-        subtitle.setGravity(Gravity.CENTER);
-        root.addView(subtitle);
-
-        keyInput = new EditText(this);
-        keyInput.setSingleLine(true);
-        keyInput.setHint("ใส่ Gemini API Key");
-        keyInput.setTextColor(Color.WHITE);
-        keyInput.setHintTextColor(Color.GRAY);
-        keyInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        keyInput.setText(getSharedPreferences("settings",0).getString("key",""));
-        root.addView(keyInput);
-
-        promptInput = new EditText(this);
-        promptInput.setHint("พิมพ์สิ่งที่อยากให้ AI สร้าง...");
-        promptInput.setTextColor(Color.WHITE);
-        promptInput.setHintTextColor(Color.GRAY);
-        promptInput.setGravity(Gravity.TOP);
-        promptInput.setMinLines(3);
-        root.addView(promptInput);
-
-        sendButton = new Button(this);
-        sendButton.setText("เริ่มสร้าง");
-        root.addView(sendButton);
-
-        output = new TextView(this);
-        output.setText("ผลลัพธ์จาก Gemini จะแสดงตรงนี้");
-        output.setTextColor(Color.WHITE);
-        output.setTextSize(16);
-        output.setPadding(0, 24, 0, 0);
-        root.addView(output);
-
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(root);
-        setContentView(scroll);
-
-        sendButton.setOnClickListener(v -> sendPrompt());
+    public void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().setStatusBarColor(BG);
+        getWindow().setNavigationBarColor(BG);
+        showPage("แชตใหม่");
     }
 
-    void sendPrompt() {
-        String key = keyInput.getText().toString().trim();
-        String prompt = promptInput.getText().toString().trim();
+    GradientDrawable shape(int color, int radius) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(radius);
+        return d;
+    }
 
-        if (key.isEmpty()) {
-            output.setText("กรุณาใส่ Gemini API Key ก่อน");
-            return;
+    TextView label(String value, int size, int color) {
+        TextView t = new TextView(this);
+        t.setText(value);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        return t;
+    }
+
+    Button button(String value) {
+        Button b = new Button(this);
+        b.setText(value);
+        b.setTextColor(TEXT);
+        b.setAllCaps(false);
+        b.setBackgroundTintList(
+            android.content.res.ColorStateList.valueOf(PANEL)
+        );
+        return b;
+    }
+
+    LinearLayout column() {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        return l;
+    }
+
+    LinearLayout row() {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.HORIZONTAL);
+        l.setGravity(Gravity.CENTER_VERTICAL);
+        return l;
+    }
+
+    void showPage(String page) {
+        gatewayRequestId++;
+        currentPage = page;
+        root = column();
+        root.setBackgroundColor(BG);
+
+        header = row();
+        header.setPadding(12, 8, 12, 8);
+
+        Button menu = button("☰");
+        header.addView(menu);
+        menu.setOnClickListener(v -> showMenu());
+
+        TextView title = label("NEXOS AI", 19, TEXT);
+        title.setTypeface(null, Typeface.BOLD);
+        LinearLayout.LayoutParams titleParams =
+            new LinearLayout.LayoutParams(0, -2, 1);
+        titleParams.leftMargin = 12;
+        header.addView(title, titleParams);
+
+        Button more = button("⋯");
+        header.addView(more);
+        more.setOnClickListener(v -> showPage("ตั้งค่า"));
+
+        root.addView(header);
+        body = column();
+        root.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        if (page.equals("แชตใหม่")) buildChat();
+        else if (page.equals("ปลั๊กอิน")) buildPlugins();
+        else if (page.equals("งาน NEXOS")) buildTasks();
+        else if (page.equals("โมเดล AI")) buildModels();
+        else buildSettings();
+
+        setContentView(root);
+
+        if (page.equals("งาน NEXOS")) {
+            refreshGatewayStatus();
         }
-        if (prompt.isEmpty()) {
-            output.setText("กรุณาพิมพ์คำสั่งที่ต้องการ");
-            return;
-        }
+    }
 
-        getSharedPreferences("settings",0).edit().putString("key",key).apply();
-        sendButton.setEnabled(false);
-        output.setText("Gemini กำลังคิด...");
+    void showMenu() {
+        final String[] pages = {
+            "แชตใหม่", "โมเดล AI", "ปลั๊กอิน", "งาน NEXOS", "ตั้งค่า"
+        };
+        new android.app.AlertDialog.Builder(this)
+            .setTitle("NEXOS AI")
+            .setItems(pages, (dialog, which) -> showPage(pages[which]))
+            .show();
+    }
 
-        new Thread(() -> {
-            HttpURLConnection conn = null;
-            try {
-                URL url = new URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.7-flash:generateContent");
-                conn = (HttpURLConnection) url.openConnection();
-                conn.setRequestMethod("POST");
-                conn.setConnectTimeout(20000);
-                conn.setReadTimeout(60000);
-                conn.setRequestProperty("Content-Type", "application/json");
-                conn.setRequestProperty("x-goog-api-key", key);
-                conn.setDoOutput(true);
+    void buildChat() {
+        LinearLayout modelRow = row();
+        modelRow.setPadding(16, 8, 16, 8);
 
-                JSONObject body = new JSONObject();
-                JSONArray contents = new JSONArray();
-                JSONObject content = new JSONObject();
-                JSONArray parts = new JSONArray();
-                JSONObject part = new JSONObject();
-                part.put("text", prompt);
-                parts.put(part);
-                content.put("parts", parts);
-                contents.put(content);
-                body.put("contents", contents);
+        TextView modelLabel = label("โมเดล:", 14, MUTED);
+        modelRow.addView(modelLabel);
 
-                try (OutputStream os = conn.getOutputStream()) {
-                    os.write(body.toString().getBytes("UTF-8"));
-                }
+        modelPicker = new Spinner(this);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+            this, android.R.layout.simple_spinner_dropdown_item, providers
+        );
+        modelPicker.setAdapter(adapter);
+        modelRow.addView(modelPicker);
+        body.addView(modelRow);
 
-                int status = conn.getResponseCode();
-                InputStream stream = status >= 200 && status < 300
-                        ? conn.getInputStream() : conn.getErrorStream();
-                StringBuilder response = new StringBuilder();
-                try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"))) {
-                    String line;
-                    while ((line = reader.readLine()) != null) response.append(line);
-                }
+        chatScroll = new ScrollView(this);
+        messages = column();
+        messages.setPadding(16, 12, 16, 12);
+        chatScroll.addView(messages);
+        body.addView(chatScroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
-                JSONObject result = new JSONObject(response.toString());
-                String answer;
+        TextView welcome = label(
+            "NEXOS AI\n\nผู้ช่วย AI สำหรับวิเคราะห์ วางแผน และสั่งงาน NEXOS\n\nเลือกโมเดลแล้วพิมพ์คำสั่งเพื่อเริ่มต้น",
+            17, TEXT
+        );
+        welcome.setGravity(Gravity.CENTER);
+        welcome.setPadding(24, 40, 24, 40);
+        messages.addView(welcome);
 
-                if (status >= 200 && status < 300) {
-                    JSONArray candidates = result.optJSONArray("candidates");
-                    if (candidates != null && candidates.length() > 0) {
-                        JSONObject candidate = candidates.getJSONObject(0);
-                        JSONObject responseContent = candidate.optJSONObject("content");
-                        JSONArray responseParts = responseContent != null
-                                ? responseContent.optJSONArray("parts") : null;
-                        StringBuilder text = new StringBuilder();
-                        if (responseParts != null) {
-                            for (int i = 0; i < responseParts.length(); i++) {
-                                text.append(responseParts.getJSONObject(i).optString("text", ""));
-                            }
-                        }
-                        answer = text.length() > 0 ? text.toString() : "AI ไม่ได้ส่งข้อความกลับมา";
-                    } else {
-                        answer = "AI ไม่พบคำตอบ ลองส่งคำถามใหม่";
-                    }
-                } else {
-                    answer = "เกิดข้อผิดพลาด HTTP " + status + "\n" +
-                            result.optJSONObject("error") != null
-                            ? result.optJSONObject("error").optString("message", response.toString())
-                            : response.toString();
-                }
+        composer = row();
+        composer.setPadding(10, 8, 10, 12);
 
-                final String finalAnswer = answer;
-                runOnUiThread(() -> output.setText(finalAnswer));
+        prompt = new EditText(this);
+        prompt.setTextColor(TEXT);
+        prompt.setHintTextColor(MUTED);
+        prompt.setHint("ส่งข้อความถึง NEXOS AI");
+        prompt.setMinLines(1);
+        prompt.setMaxLines(4);
+        prompt.setPadding(16, 10, 16, 10);
+        prompt.setBackground(shape(PANEL, 32));
 
-            } catch (Exception e) {
-                runOnUiThread(() -> output.setText("เชื่อมต่อไม่สำเร็จ: " + e.getMessage()));
-            } finally {
-                if (conn != null) conn.disconnect();
-                runOnUiThread(() -> sendButton.setEnabled(true));
+        composer.addView(prompt, new LinearLayout.LayoutParams(0, -2, 1));
+
+        Button send = button("↑");
+        send.setTextSize(20);
+        send.setBackgroundTintList(
+            android.content.res.ColorStateList.valueOf(ACCENT)
+        );
+        composer.addView(send);
+        body.addView(composer);
+
+        send.setOnClickListener(v -> sendLocalMessage());
+    }
+
+    void addMessage(String text, boolean user) {
+        TextView bubble = label(text, 15, TEXT);
+        bubble.setPadding(16, 12, 16, 12);
+        bubble.setBackground(shape(user ? ACCENT : PANEL, 18));
+
+        LinearLayout.LayoutParams p =
+            new LinearLayout.LayoutParams(
+                user ? (int)(getResources().getDisplayMetrics().widthPixels * 0.82)
+                     : -1, -2
+            );
+        p.gravity = user ? Gravity.RIGHT : Gravity.LEFT;
+        p.setMargins(0, 8, 0, 8);
+        messages.addView(bubble, p);
+    }
+
+    void sendLocalMessage() {
+        String text = prompt.getText().toString().trim();
+        if (text.isEmpty()) return;
+
+        if (messages.getChildCount() == 1) messages.removeAllViews();
+
+        addMessage(text, true);
+        prompt.setText("");
+
+        String provider = String.valueOf(modelPicker.getSelectedItem());
+        addMessage(
+            "เลือก " + provider + " แล้ว\n\n" +
+            "หน้าจอแชตพร้อมใช้งานในโหมด UI Preview " +
+            "ขั้นตอนถัดไปจะเชื่อม API และระบบจัดการบริบท",
+            false
+        );
+        chatScroll.post(() -> chatScroll.fullScroll(View.FOCUS_DOWN));
+    }
+
+    void buildPlugins() {
+        pageHeading("ปลั๊กอินและส่วนเสริม");
+        pageText("ระบบติดตั้งส่วนเสริมจะรองรับในรุ่นถัดไป โดยต้องตรวจสอบสิทธิ์และแหล่งที่มาก่อนติดตั้ง");
+
+        addCard("Plugin Manager", "จัดการปลั๊กอินที่ติดตั้ง");
+        addCard("Extension Store", "พื้นที่ค้นหาและติดตั้งส่วนเสริม");
+        addCard("Developer Extensions", "ส่วนเสริมสำหรับเครื่องมือพัฒนา");
+        addCard("Security", "ตรวจสอบสิทธิ์และความปลอดภัยของปลั๊กอิน");
+    }
+
+    void buildTasks() {
+        pageHeading("NEXOS Task Control");
+        pageText("Local Gateway · Read-only monitoring");
+
+        addCard("Gateway", "127.0.0.1:8765");
+
+        gatewayStatus = label("ยังไม่ได้ตรวจสอบ", 14, MUTED);
+        gatewayStatus.setPadding(18, 8, 18, 8);
+        body.addView(gatewayStatus);
+
+        gatewayRefresh = button("ตรวจสอบ Gateway");
+        body.addView(gatewayRefresh);
+        gatewayRefresh.setOnClickListener(
+            v -> refreshGatewayStatus()
+        );
+
+        taskStatus = label("ยังไม่มีข้อมูล", 14, TEXT);
+        taskStatus.setPadding(18, 12, 18, 12);
+        body.addView(taskStatus);
+
+        addCard("Dispatcher", "ยังไม่เปิดใช้งาน");
+        addCard("Termux Worker", "ยังไม่เปิดใช้งาน");
+        addCard("Execution", "DISABLED");
+        addCard("Approval", "ยังคงต้องผ่าน Safety Gate");
+    }
+
+    private JSONObject getGatewayJson(String path)
+            throws Exception {
+        HttpURLConnection connection = null;
+
+        try {
+            URL url = new URL(GATEWAY + path);
+            connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(3000);
+            connection.setReadTimeout(3000);
+            connection.setInstanceFollowRedirects(false);
+            connection.setUseCaches(false);
+            connection.setRequestProperty("Accept", "application/json");
+
+            if (connection.getResponseCode() != 200) {
+                throw new IOException("Unexpected HTTP status");
             }
-        }).start();
+
+            byte[] buffer = new byte[4096];
+            int total = 0;
+
+            try (InputStream stream = connection.getInputStream();
+                 ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                int count;
+                while ((count = stream.read(buffer)) != -1) {
+                    total += count;
+                    if (total > 65536) {
+                        throw new IOException("Response too large");
+                    }
+                    output.write(buffer, 0, count);
+                }
+
+                return new JSONObject(
+                    new String(output.toByteArray(), StandardCharsets.UTF_8)
+                );
+            }
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }
+
+    private boolean requireBoolean(JSONObject object, String key,
+                                   boolean expected) throws Exception {
+        Object value = object.get(key);
+        if (!(value instanceof Boolean)
+                || ((Boolean) value) != expected) {
+            throw new IOException("Invalid Gateway safety field");
+        }
+        return true;
+    }
+
+    private int requireCount(JSONObject object, String key,
+                              int maximum) throws Exception {
+        Object value = object.get(key);
+        if (!(value instanceof Number)) {
+            throw new IOException("Invalid task count");
+        }
+
+        Number number = (Number) value;
+        double decimal = number.doubleValue();
+        long integer = number.longValue();
+
+        if (!Double.isFinite(decimal)
+                || decimal != (double) integer
+                || integer < 0
+                || integer > maximum) {
+            throw new IOException("Task count out of range");
+        }
+        return (int) integer;
+    }
+
+    private void refreshGatewayStatus() {
+        if (gatewayStatus == null || taskStatus == null
+                || gatewayRefresh == null
+                || !gatewayRefresh.isEnabled()) {
+            return;
+        }
+
+        if (gatewayExecutor == null || gatewayExecutor.isShutdown()) {
+            gatewayExecutor = Executors.newSingleThreadExecutor();
+        }
+
+        final int requestId = ++gatewayRequestId;
+
+        gatewayRefresh.setEnabled(false);
+        gatewayStatus.setText("กำลังตรวจสอบ...");
+        taskStatus.setText("กำลังอ่านสถานะงาน...");
+
+        try {
+            gatewayExecutor.execute(() -> {
+                String gatewayResult;
+                String taskResult;
+
+                try {
+                    JSONObject health = getGatewayJson("/health");
+
+                    if (!"ok".equals(health.get("status"))) {
+                        throw new IOException("Invalid Gateway status");
+                    }
+                    requireBoolean(health, "read_only", true);
+                    requireBoolean(health, "execution_enabled", false);
+
+                    JSONObject tasks = getGatewayJson("/v1/tasks");
+
+                    if (requireCount(tasks, "schema_version", 1) != 1) {
+                        throw new IOException("Unsupported task schema");
+                    }
+                    requireBoolean(tasks, "read_only", true);
+
+                    JSONObject counts = tasks.getJSONObject("counts");
+                    int queued = requireCount(counts, "queued", 100);
+                    int processed = requireCount(counts, "processed", 100);
+                    int rejected = requireCount(counts, "rejected", 100);
+                    int reports = requireCount(counts, "reports", 100);
+                    int total = requireCount(tasks, "total", 400);
+
+                    if (total != queued + processed + rejected + reports) {
+                        throw new IOException("Inconsistent task totals");
+                    }
+
+                    gatewayResult = "เชื่อมต่อแล้ว · READ ONLY";
+                    taskResult =
+                        "Queued: " + queued +
+                        "\nProcessed: " + processed +
+                        "\nRejected: " + rejected +
+                        "\nReports: " + reports +
+                        "\nTotal: " + total +
+                        "\nExecution: DISABLED";
+
+                } catch (Exception e) {
+                    gatewayResult = "เชื่อมต่อไม่ได้ · Gateway unavailable";
+                    taskResult =
+                        "เปิด Local Gateway ใน Termux และลองตรวจสอบอีกครั้ง";
+                }
+
+                final String finalGateway = gatewayResult;
+                final String finalTasks = taskResult;
+
+                mainHandler.post(() -> {
+                    if (isFinishing() || isDestroyed()
+                            || requestId != gatewayRequestId
+                            || !"งาน NEXOS".equals(currentPage)
+                            || gatewayStatus == null
+                            || taskStatus == null
+                            || gatewayRefresh == null) {
+                        return;
+                    }
+
+                    gatewayStatus.setText(finalGateway);
+                    taskStatus.setText(finalTasks);
+                    gatewayRefresh.setEnabled(true);
+                });
+            });
+        } catch (RejectedExecutionException e) {
+            if (requestId == gatewayRequestId) {
+                gatewayStatus.setText("เชื่อมต่อไม่ได้ · Gateway unavailable");
+                taskStatus.setText("ลองตรวจสอบอีกครั้ง");
+                gatewayRefresh.setEnabled(true);
+            }
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        gatewayRequestId++;
+        if (gatewayExecutor != null) {
+            gatewayExecutor.shutdownNow();
+        }
+        super.onDestroy();
+    }
+
+    void buildModels() {
+        pageHeading("ผู้ให้บริการ AI");
+        pageText("เลือกผู้ให้บริการและตั้งค่า API Key ในขั้นตอนเชื่อมต่อจริง");
+
+        addCard("Gemini", "Google AI Studio · Free Tier");
+        addCard("Groq", "Fast inference · Free Tier");
+        addCard("OpenRouter", "เลือกโมเดลที่มี Free endpoint");
+        addCard("Cloudflare Workers AI", "Free allocation ตามเงื่อนไขบัญชี");
+        pageText("ระบบจะไม่เรียก API แบบเสียเงินโดยอัตโนมัติ");
+    }
+
+    void buildSettings() {
+        pageHeading("การตั้งค่า");
+        addCard("AI Router", "เลือกโมเดลหลักและโมเดลสำรอง");
+        addCard("API Credentials", "จัดการกุญแจ API อย่างปลอดภัย");
+        addCard("Memory", "ประวัติสนทนาและบริบทโปรเจกต์");
+        addCard("Appearance", "ธีมและการแสดงผล");
+        addCard("About", "NEXOS AI · Android");
+    }
+
+    void pageHeading(String text) {
+        TextView t = label(text, 22, TEXT);
+        t.setTypeface(null, Typeface.BOLD);
+        t.setPadding(18, 24, 18, 8);
+        body.addView(t);
+    }
+
+    void pageText(String text) {
+        TextView t = label(text, 14, MUTED);
+        t.setPadding(18, 4, 18, 16);
+        body.addView(t);
+    }
+
+    void addCard(String title, String description) {
+        LinearLayout card = column();
+        card.setPadding(16, 14, 16, 14);
+        card.setBackground(shape(PANEL, 16));
+
+        TextView h = label(title, 16, TEXT);
+        h.setTypeface(null, Typeface.BOLD);
+        card.addView(h);
+
+        TextView d = label(description, 13, MUTED);
+        d.setPadding(0, 5, 0, 0);
+        card.addView(d);
+
+        LinearLayout.LayoutParams p =
+            new LinearLayout.LayoutParams(-1, -2);
+        p.setMargins(14, 7, 14, 7);
+        body.addView(card, p);
     }
 }
