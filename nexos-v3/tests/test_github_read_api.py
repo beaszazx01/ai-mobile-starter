@@ -76,6 +76,18 @@ class GitHubReadAPITests(unittest.TestCase):
         opener.return_value.open.assert_called_once()
 
 
+    @patch.object(api, "build_opener")
+    @patch.object(api, "_read_token", return_value="test-token")
+    def test_uses_configured_network_timeout(self, token, opener):
+        response = self.response({})
+        opener.return_value.open.return_value = response
+
+        self.assertEqual(api._get_json(api.ISSUES_URL), {})
+        self.assertEqual(
+            opener.return_value.open.call_args.kwargs["timeout"],
+            api.TIMEOUT_SECONDS,
+        )
+
     def test_redirect_handler_refuses_redirects(self):
         handler = api.NoRedirectHandler()
         request = api.Request(api.ISSUES_URL)

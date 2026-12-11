@@ -35,6 +35,7 @@ class WorkerGateTests(unittest.TestCase):
 class DispatcherGateTests(unittest.TestCase):
     def request(self, **overrides):
         data = {
+            "contract_version": "nexos.task.v1",
             "request_id": "safety-123456",
             "title": "Test explicit approval gate",
             "task": "Verify that dispatcher requires explicit approval before queueing work.",
@@ -42,6 +43,7 @@ class DispatcherGateTests(unittest.TestCase):
             "approval_required": True,
             "execution_enabled": False,
             "publishing_enabled": False,
+            "permitted_cost": 0,
         }
         data.update(overrides)
         return data
@@ -61,6 +63,7 @@ class DispatcherGateTests(unittest.TestCase):
         self.assertIs(result["approval_required"], True)
         self.assertIs(result["execution_enabled"], False)
         self.assertIs(result["publishing_enabled"], False)
+        self.assertEqual(result["contract_version"], "nexos.task.v1")
 
 
 if __name__ == "__main__":

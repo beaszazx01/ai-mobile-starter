@@ -102,5 +102,12 @@ class ResultRelayTests(unittest.TestCase):
             self.assertEqual(list(Path(temp).iterdir()), [])
 
 
+    def test_run_command_never_calls_subprocess(self):
+        with patch("subprocess.run") as execute:
+            with self.assertRaisesRegex(RuntimeError, "BLOCKED"):
+                run_command(["arbitrary-command"])
+            execute.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

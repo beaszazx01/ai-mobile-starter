@@ -14,6 +14,7 @@ import sys
 import time
 import uuid
 from pathlib import Path
+from nexus_io import append_text, atomic_json_write, ensure_safe_directory, file_lock, read_json
 
 BASE = Path(__file__).resolve().parent
 REPO = "beaszazx01/ai-mobile-starter"
@@ -25,31 +26,27 @@ LOCK_FILE = BASE / "dispatcher" / "dispatcher.lock"
 LOG = BASE / "logs" / "dispatcher.log"
 POLL_SECONDS = 5
 MAX_REQUEST_BYTES = 24000
+CONTRACT_VERSION = "nexos.task.v1"
 REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 ALLOWED_FIELDS = {
     "request_id", "title", "task", "task_type", "acceptance_criteria",
     "constraints", "allowed_paths", "requested_by",
     "created_at", "status", "approval_required",
-    "execution_enabled", "publishing_enabled"
+    "execution_enabled", "publishing_enabled", "permitted_cost",
+    "contract_version"
 }
 ALLOWED_TYPES = {"analysis", "bugfix", "feature", "documentation", "research", "maintenance"}
 DENY_PARTS = {".git", ".env", "secrets", "credentials", "node_modules", "__pycache__"}
 
 
 def atomic_json(path: Path, data: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-        f.flush()
-        os.fsync(f.fileno())
-    os.replace(tmp, path)
+    """Compatibility wrapper around the shared safe JSON writer."""
+    atomic_json_write(path, data)
 
 
 def log(message: str) -> None:
-    LOG.parent.mkdir(parents=True, exist_ok=True)
-    with open(LOG, "a", encoding="utf-8") as f:
-        f.write(time.strftime("%Y-%m-%dT%H:%M:%S%z") + " " + message[:1000] + "\n")
+    timestamp = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+    append_text(LOG, timestamp + " " + message[:1000] + "\n")
 
 
 def clean_list(value, field: str, max_items: int = 20) -> list[str]:
@@ -71,10 +68,17 @@ def validate_request(data: dict) -> dict:
     unknown = set(data) - ALLOWED_FIELDS
     if unknown:
         raise ValueError("unsupported fields: " + ", ".join(sorted(unknown)))
+    contract_version = data.get("contract_version")
+    if not isinstance(contract_version, str) or contract_version != CONTRACT_VERSION:
+        raise ValueError("unsupported or missing contract_version")
+
     if data.get("approval_required") is not True:
         raise ValueError("approval_required must be explicitly true")
     if data.get("execution_enabled") is not False or data.get("publishing_enabled") is not False:
         raise ValueError("execution and publishing must remain explicitly disabled")
+    permitted_cost = data.get("permitted_cost")
+    if type(permitted_cost) is not int or permitted_cost != 0:
+        raise ValueError("permitted_cost must be explicitly integer 0")
     if data.get("status", "queued") != "queued":
         raise ValueError("request status must be queued")
     title = data.get("title")
@@ -99,6 +103,7 @@ def validate_request(data: dict) -> dict:
     if not isinstance(requested_by, str) or len(requested_by) > 100 or any(ord(c) < 32 for c in requested_by):
         raise ValueError("invalid requested_by")
     return {
+        "contract_version": CONTRACT_VERSION,
         "request_id": request_id,
         "title": title.strip(),
         "task": task.strip(),
@@ -112,26 +117,35 @@ def validate_request(data: dict) -> dict:
         "approval_required": True,
         "execution_enabled": False,
         "publishing_enabled": False,
+        "permitted_cost": 0,
     }
 
 
 def submit(data: dict) -> str:
     request = validate_request(data)
-    OUTBOX.mkdir(parents=True, exist_ok=True)
-    PROCESSED.mkdir(parents=True, exist_ok=True)
+
+    # Reject symlinked path components before creating or using queue folders.
+    ensure_safe_directory(OUTBOX)
+    ensure_safe_directory(PROCESSED)
+
     path = OUTBOX / (request["request_id"] + ".json")
     done = PROCESSED / (request["request_id"] + ".json")
-    if done.exists():
-        raise ValueError("request_id already processed")
-    if path.exists():
-        existing = json.loads(path.read_text(encoding="utf-8"))
-        comparable = {k: v for k, v in existing.items() if k != "created_at"}
-        candidate = {k: v for k, v in request.items() if k != "created_at"}
-        if comparable != candidate:
-            raise ValueError("request_id already queued with different content")
+    lock_path = OUTBOX.parent / LOCK_FILE.name
+
+    with file_lock(lock_path):
+        if os.path.lexists(done):
+            raise ValueError("request_id already processed")
+
+        if os.path.lexists(path):
+            existing = read_json(path)
+            comparable = {k: v for k, v in existing.items() if k != "created_at"}
+            candidate = {k: v for k, v in request.items() if k != "created_at"}
+            if comparable != candidate:
+                raise ValueError("request_id already queued with different content")
+            return request["request_id"]
+
+        atomic_json(path, request)
         return request["request_id"]
-    atomic_json(path, request)
-    return request["request_id"]
 
 
 def github_api(path: str, body: dict | None = None):
