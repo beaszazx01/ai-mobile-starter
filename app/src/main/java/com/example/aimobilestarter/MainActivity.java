@@ -13,6 +13,7 @@ import android.widget.*;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -36,6 +37,9 @@ public class MainActivity extends Activity {
     EditText prompt;
     Spinner modelPicker;
     String currentPage = "แชตใหม่";
+    String detailParentPage = "ตั้งค่า";
+    String detailTitle = "";
+    String detailDescription = "";
     String[] providers = {
         "Gemini",
         "Groq",
@@ -140,6 +144,7 @@ public class MainActivity extends Activity {
         else if (page.equals("ปลั๊กอิน")) buildPlugins();
         else if (page.equals("งาน NEXOS")) buildTasks();
         else if (page.equals("โมเดล AI")) buildModels();
+        else if (page.equals("รายละเอียด")) buildDetailPage();
         else buildSettings();
 
         setContentView(root);
@@ -170,6 +175,36 @@ public class MainActivity extends Activity {
             target.requestApplyInsets();
         } else {
             target.setFitsSystemWindows(true);
+        }
+    }
+
+    void showDetailPage(String title, String description) {
+        detailParentPage = currentPage;
+        detailTitle = title;
+        detailDescription = description;
+        showPage("รายละเอียด");
+    }
+
+    void buildDetailPage() {
+        pageHeading(detailTitle);
+        pageText(detailDescription);
+        pageText("สถานะ: UI Preview");
+        pageText("หน้านี้ยังไม่เชื่อมต่อบริการจริง และไม่มีการเรียก API หรือเปิดใช้งานระบบเบื้องหลัง");
+
+        Button back = button("ย้อนกลับ");
+        LinearLayout.LayoutParams params =
+            new LinearLayout.LayoutParams(-1, -2);
+        params.setMargins(14, 12, 14, 12);
+        body.addView(back, params);
+        back.setOnClickListener(v -> showPage(detailParentPage));
+    }
+
+    @Override
+    public void onBackPressed() {
+        if ("รายละเอียด".equals(currentPage)) {
+            showPage(detailParentPage);
+        } else {
+            super.onBackPressed();
         }
     }
 
@@ -275,10 +310,14 @@ public class MainActivity extends Activity {
         pageHeading("ปลั๊กอินและส่วนเสริม");
         pageText("ระบบติดตั้งส่วนเสริมจะรองรับในรุ่นถัดไป โดยต้องตรวจสอบสิทธิ์และแหล่งที่มาก่อนติดตั้ง");
 
-        addCard("Plugin Manager", "จัดการปลั๊กอินที่ติดตั้ง");
-        addCard("Extension Store", "พื้นที่ค้นหาและติดตั้งส่วนเสริม");
-        addCard("Developer Extensions", "ส่วนเสริมสำหรับเครื่องมือพัฒนา");
-        addCard("Security", "ตรวจสอบสิทธิ์และความปลอดภัยของปลั๊กอิน");
+        addCard("Plugin Manager", "จัดการปลั๊กอินที่ติดตั้ง",
+            "ใช้ตรวจสอบรายการส่วนเสริมที่ติดตั้ง ปัจจุบันยังไม่มีระบบติดตั้งหรือจัดการปลั๊กอินจริง");
+        addCard("Extension Store", "พื้นที่ค้นหาและติดตั้งส่วนเสริม",
+            "หน้าร้านส่วนเสริมยังไม่เปิดใช้งาน ไม่มีการดาวน์โหลดหรือติดตั้งไฟล์");
+        addCard("Developer Extensions", "ส่วนเสริมสำหรับเครื่องมือพัฒนา",
+            "พื้นที่สำหรับส่วนเสริมของนักพัฒนา ยังไม่มีระบบโหลดหรือรันส่วนเสริม");
+        addCard("Security", "ตรวจสอบสิทธิ์และความปลอดภัยของปลั๊กอิน",
+            "แนวทางความปลอดภัยของส่วนเสริมยังอยู่ในสถานะ Preview ไม่มีการให้สิทธิ์หรือรันโค้ด");
     }
 
     void buildTasks() {
@@ -380,6 +419,162 @@ public class MainActivity extends Activity {
         return (int) integer;
     }
 
+
+    private String requireString(JSONObject object, String key,
+                                  int maximum) throws Exception {
+        Object value = object.get(key);
+        if (!(value instanceof String)) {
+            throw new IOException("Invalid task metadata");
+        }
+        String result = (String) value;
+        if (result.isEmpty() || result.length() > maximum) {
+            throw new IOException("Invalid task metadata");
+        }
+        return result;
+    }
+
+    private void requireExactKeys(JSONObject object,
+                                  String... expected) throws Exception {
+        if (object.length() != expected.length) {
+            throw new IOException("Unexpected task metadata fields");
+        }
+        for (String key : expected) {
+            if (!object.has(key)) {
+                throw new IOException("Missing task metadata field");
+            }
+        }
+    }
+
+    private boolean isValidTimestamp(String value) {
+        if (!value.matches(
+                "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}"
+                + "(\\.\\d{1,9})?"
+                + "(Z|[+-](?:(?:0\\d|1[0-7]):?[0-5]\\d|18:?00))")) {
+            return false;
+        }
+
+        try {
+            java.text.SimpleDateFormat format =
+                    new java.text.SimpleDateFormat(
+                            "yyyy-MM-dd'T'HH:mm:ss",
+                            java.util.Locale.US);
+            format.setLenient(false);
+
+            java.text.ParsePosition position =
+                    new java.text.ParsePosition(0);
+            format.parse(value.substring(0, 19), position);
+            return position.getIndex() == 19;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void requireTaskItems(
+            JSONObject tasks,
+            int queued, int processed, int rejected,
+            int reports, int total) throws Exception {
+
+        JSONArray items = tasks.getJSONArray("items");
+        if (items.length() > 400 || items.length() != total) {
+            throw new IOException("Invalid task item total");
+        }
+
+        int actualQueued = 0;
+        int actualProcessed = 0;
+        int actualRejected = 0;
+        int actualReports = 0;
+
+        for (int i = 0; i < items.length(); i++) {
+            Object raw = items.get(i);
+            if (!(raw instanceof JSONObject)) {
+                throw new IOException("Invalid task item");
+            }
+
+            JSONObject item = (JSONObject) raw;
+            String category = requireString(item, "category", 20);
+            String status = requireString(item, "status", 20);
+            String id = requireString(item, "id", 128);
+            String createdAt = requireString(item, "created_at", 64);
+
+            if (!isValidTimestamp(createdAt)) {
+                throw new IOException("Invalid task timestamp");
+            }
+
+            if ("queued".equals(category)
+                    || "processed".equals(category)
+                    || "rejected".equals(category)) {
+
+                requireExactKeys(item,
+                        "id", "category", "status", "created_at");
+
+                if (!id.matches("[A-Za-z0-9_-]{8,64}")) {
+                    throw new IOException("Invalid task ID");
+                }
+
+                if ("queued".equals(category)) {
+                    if (!"queued".equals(status)) {
+                        throw new IOException("Invalid queued status");
+                    }
+                    actualQueued++;
+                } else if ("processed".equals(category)) {
+                    if (!"processed".equals(status)) {
+                        throw new IOException("Invalid processed status");
+                    }
+                    actualProcessed++;
+                } else {
+                    if (!"rejected".equals(status)) {
+                        throw new IOException("Invalid rejected status");
+                    }
+                    actualRejected++;
+                }
+
+            } else if ("reports".equals(category)) {
+                requireExactKeys(item,
+                        "id", "category", "status",
+                        "created_at", "exit_code");
+
+                if (!id.matches(
+                        "result-\\d{8}T\\d{6}-[a-f0-9]{8}")) {
+                    throw new IOException("Invalid report ID");
+                }
+
+                Object rawExitCode = item.get("exit_code");
+                if (!(rawExitCode instanceof Number)) {
+                    throw new IOException("Invalid report exit code");
+                }
+
+                Number number = (Number) rawExitCode;
+                double decimal = number.doubleValue();
+                long integer = number.longValue();
+
+                if (!Double.isFinite(decimal)
+                        || decimal != (double) integer
+                        || integer < Integer.MIN_VALUE
+                        || integer > Integer.MAX_VALUE) {
+                    throw new IOException("Invalid report exit code");
+                }
+
+                String expectedStatus =
+                        integer == 0 ? "success" : "failed";
+
+                if (!expectedStatus.equals(status)) {
+                    throw new IOException("Invalid report status");
+                }
+                actualReports++;
+
+            } else {
+                throw new IOException("Unknown task category");
+            }
+        }
+
+        if (actualQueued != queued
+                || actualProcessed != processed
+                || actualRejected != rejected
+                || actualReports != reports) {
+            throw new IOException("Task category counts mismatch");
+        }
+    }
+
     private void refreshGatewayStatus() {
         if (gatewayStatus == null || taskStatus == null
                 || gatewayRefresh == null
@@ -428,6 +623,9 @@ public class MainActivity extends Activity {
                     if (total != queued + processed + rejected + reports) {
                         throw new IOException("Inconsistent task totals");
                     }
+                    requireTaskItems(
+                            tasks,
+                            queued, processed, rejected, reports, total);
 
                     gatewayResult = "เชื่อมต่อแล้ว · READ ONLY";
                     taskResult =
@@ -484,20 +682,29 @@ public class MainActivity extends Activity {
         pageHeading("ผู้ให้บริการ AI");
         pageText("เลือกผู้ให้บริการและตั้งค่า API Key ในขั้นตอนเชื่อมต่อจริง");
 
-        addCard("Gemini", "Google AI Studio · Free Tier");
-        addCard("Groq", "Fast inference · Free Tier");
-        addCard("OpenRouter", "เลือกโมเดลที่มี Free endpoint");
-        addCard("Cloudflare Workers AI", "Free allocation ตามเงื่อนไขบัญชี");
+        addCard("Gemini", "Google AI Studio · Free Tier",
+            "ผู้ให้บริการ Google AI การใช้งานจริงต้องตรวจสอบสิทธิ์ โควตา และเงื่อนไขฟรีก่อนเชื่อมต่อ ขณะนี้ยังไม่มีการเรียก API");
+        addCard("Groq", "Fast inference · Free Tier",
+            "ผู้ให้บริการ Inference การใช้งานจริงต้องยืนยันโควตาและเงื่อนไขฟรีก่อน ขณะนี้ยังไม่เชื่อมต่อ");
+        addCard("OpenRouter", "เลือกโมเดลที่มี Free endpoint",
+            "ต้องเลือกเฉพาะ Endpoint ที่ยืนยันว่าไม่มีค่าใช้จ่ายหรือเครดิตผูกบัญชี ระบบยังไม่เลือกหรือเรียกโมเดลจริง");
+        addCard("Cloudflare Workers AI", "Free allocation ตามเงื่อนไขบัญชี",
+            "ต้องตรวจสอบ Free allocation และเงื่อนไขบัญชีก่อนใช้งาน ขณะนี้ยังไม่มีการเชื่อมต่อ");
         pageText("ระบบจะไม่เรียก API แบบเสียเงินโดยอัตโนมัติ");
     }
 
     void buildSettings() {
         pageHeading("การตั้งค่า");
-        addCard("AI Router", "เลือกโมเดลหลักและโมเดลสำรอง");
-        addCard("API Credentials", "จัดการกุญแจ API อย่างปลอดภัย");
-        addCard("Memory", "ประวัติสนทนาและบริบทโปรเจกต์");
-        addCard("Appearance", "ธีมและการแสดงผล");
-        addCard("About", "NEXOS AI · Android");
+        addCard("AI Router", "เลือกโมเดลหลักและโมเดลสำรอง",
+            "ระบบเลือกเส้นทาง AI ยังไม่เชื่อมต่อผู้ให้บริการ การเลือกโมเดลในหน้านี้ยังไม่เปลี่ยนการทำงานจริง");
+        addCard("API Credentials", "จัดการกุญแจ API อย่างปลอดภัย",
+            "ระบบจัดเก็บกุญแจ API ยังไม่พร้อมใช้งาน ห้ามกรอกหรือบันทึกกุญแจในหน้านี้");
+        addCard("Memory", "ประวัติสนทนาและบริบทโปรเจกต์",
+            "ระบบ Memory และการจัดเก็บบริบทยังไม่เปิดใช้งานในหน้าจอนี้");
+        addCard("Appearance", "ธีมและการแสดงผล",
+            "ตัวเลือกธีมและการปรับแต่งยังเป็น Preview ยังไม่มีการบันทึกค่าการแสดงผล");
+        addCard("About", "NEXOS AI · Android",
+            "Nexos Aethel Android UI Preview\nแอปยังอยู่ระหว่างพัฒนาและยังไม่เชื่อมต่อระบบ AI จริง");
     }
 
     void pageHeading(String text) {
@@ -511,6 +718,13 @@ public class MainActivity extends Activity {
         TextView t = label(text, 14, MUTED);
         t.setPadding(18, 4, 18, 16);
         body.addView(t);
+    }
+
+    void addCard(String title, String description, String detail) {
+        addCard(title, description);
+        View card = body.getChildAt(body.getChildCount() - 1);
+        card.setFocusable(true);
+        card.setOnClickListener(v -> showDetailPage(title, detail));
     }
 
     void addCard(String title, String description) {
