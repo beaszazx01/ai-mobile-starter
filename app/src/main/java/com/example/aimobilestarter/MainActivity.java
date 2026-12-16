@@ -1,6 +1,9 @@
 package com.example.aimobilestarter;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.os.Bundle;
 import android.os.Build;
 import android.graphics.Insets;
@@ -58,6 +61,7 @@ public class MainActivity extends Activity {
     private TextView taskStatus;
     private Button gatewayRefresh;
     private int gatewayRequestId = 0;
+    private AlertDialog trustDiagnosticsDialog;
 
     @Override
     public void onCreate(Bundle state) {
@@ -671,6 +675,9 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (trustDiagnosticsDialog != null) {
+            trustDiagnosticsDialog.dismiss();
+        }
         gatewayRequestId++;
         if (gatewayExecutor != null) {
             gatewayExecutor.shutdownNow();
@@ -693,12 +700,63 @@ public class MainActivity extends Activity {
         pageText("ระบบจะไม่เรียก API แบบเสียเงินโดยอัตโนมัติ");
     }
 
+    private void showTrustDiagnostics() {
+        TextView report = new TextView(this);
+        report.setText("Select Refresh to sample this device.");
+        report.setTextIsSelectable(true);
+        int padding = Math.round(16 * getResources().getDisplayMetrics().density);
+        report.setPadding(padding, padding, padding, padding);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(report);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Trust Diagnostics")
+                .setView(scroll)
+                .setPositiveButton("Refresh", null)
+                .setNeutralButton("Copy", null)
+                .setNegativeButton("Close", null)
+                .create();
+        trustDiagnosticsDialog = dialog;
+        Handler handler = new Handler(Looper.getMainLooper());
+        dialog.setOnDismissListener(ignored -> {
+            handler.removeCallbacksAndMessages(null);
+            trustDiagnosticsDialog = null;
+        });
+        dialog.show();
+
+        Button copy = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
+        ClipboardManager clipboard = getSystemService(ClipboardManager.class);
+        copy.setEnabled(false);
+        copy.setOnClickListener(v -> {
+            if (clipboard != null) {
+                clipboard.setPrimaryClip(ClipData.newPlainText("Trust Diagnostics", report.getText()));
+            }
+        });
+
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            v.setEnabled(false);
+            copy.setEnabled(false);
+            report.setText("Sampling clocks…");
+            TrustBoundaryDiagnostics.ClockSample start = TrustBoundaryDiagnostics.captureClock();
+            handler.postDelayed(() -> {
+                TrustBoundaryDiagnostics.ClockSample end = TrustBoundaryDiagnostics.captureClock();
+                report.setText(TrustBoundaryDiagnostics.collect(this, start, end));
+                copy.setEnabled(clipboard != null);
+                v.setEnabled(true);
+            }, 200);
+        });
+    }
+
+
     void buildSettings() {
         pageHeading("การตั้งค่า");
         addCard("AI Router", "เลือกโมเดลหลักและโมเดลสำรอง",
             "ระบบเลือกเส้นทาง AI ยังไม่เชื่อมต่อผู้ให้บริการ การเลือกโมเดลในหน้านี้ยังไม่เปลี่ยนการทำงานจริง");
         addCard("API Credentials", "จัดการกุญแจ API อย่างปลอดภัย",
             "ระบบจัดเก็บกุญแจ API ยังไม่พร้อมใช้งาน ห้ามกรอกหรือบันทึกกุญแจในหน้านี้");
+        Button trustDiagnostics = button("Trust Diagnostics");
+        body.addView(trustDiagnostics);
+        trustDiagnostics.setOnClickListener(v -> showTrustDiagnostics());
         addCard("Memory", "ประวัติสนทนาและบริบทโปรเจกต์",
             "ระบบ Memory และการจัดเก็บบริบทยังไม่เปิดใช้งานในหน้าจอนี้");
         addCard("Appearance", "ธีมและการแสดงผล",
