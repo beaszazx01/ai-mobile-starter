@@ -2,11 +2,12 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:networkSecurityConfig="@xml/nexos_network_security_config"
-        android:label="NEXOS AI"
+        android:label="NEXOS CP9 Diagnostic"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:allowBackup="false">
+        <service android:name="com.example.aimobilestarter.Cp9IsolatedService" android:isolatedProcess="true" android:exported="false" />
         <activity
-            android:name=".MainActivity"
+            android:name="com.example.aimobilestarter.MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

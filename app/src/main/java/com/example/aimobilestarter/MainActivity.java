@@ -741,6 +741,7 @@ public class MainActivity extends Activity {
             handler.postDelayed(() -> {
                 TrustBoundaryDiagnostics.ClockSample end = TrustBoundaryDiagnostics.captureClock();
                 report.setText(TrustBoundaryDiagnostics.collect(this, start, end));
+                Cp9Probe.run(this, result -> { if (dialog.isShowing()) report.append("\n" + result); });
                 copy.setEnabled(clipboard != null);
                 v.setEnabled(true);
             }, 200);
