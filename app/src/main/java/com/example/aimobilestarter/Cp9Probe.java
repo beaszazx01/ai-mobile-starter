@@ -46,7 +46,12 @@ final class Cp9Probe {
             java.security.cert.Certificate[] chain = store.getCertificateChain(alias);
             boolean leafMatches = chain != null && chain.length > 0 && java.util.Arrays.equals(chain[0].getPublicKey().getEncoded(), pair.getPublic().getEncoded());
             boolean extensionPresent = leafMatches && ((java.security.cert.X509Certificate)chain[0]).getExtensionValue("1.3.6.1.4.1.11129.2.1.17") != null;
-            result = label + "_TAMPER_REJECTED=" + tamperedRejected + "\n" + label + "_ATTESTATION_CHAIN_LENGTH=" + (chain == null ? 0 : chain.length) + "\n" + label + "_ATTESTATION_LEAF_MATCH=" + leafMatches + "\n" + label + "_ATTESTATION_EXTENSION_PRESENT=" + extensionPresent + "\nATTESTATION_TRUST=UNVERIFIED\n" + label + "_SIGN_VERIFY=" + valid + "\n" + label + "_SECURITY_LEVEL=" + (Build.VERSION.SDK_INT >= 31 ? Integer.toString(info.getSecurityLevel()) : "LEGACY_HARDWARE_" + info.isInsideSecureHardware());
+            StringBuilder evidence = new StringBuilder();
+            evidence.append(label).append("_ATTESTATION_CHALLENGE_B64=").append(android.util.Base64.encodeToString(attestationChallenge, android.util.Base64.NO_WRAP)).append("\n");
+            if (chain != null) for (int i = 0; i < chain.length; i++) {
+                evidence.append(label).append("_CERT_").append(i).append("_DER_B64=").append(android.util.Base64.encodeToString(chain[i].getEncoded(), android.util.Base64.NO_WRAP)).append("\n");
+            }
+            result = evidence.toString() + label + "_TAMPER_REJECTED=" + tamperedRejected + "\n" + label + "_ATTESTATION_CHAIN_LENGTH=" + (chain == null ? 0 : chain.length) + "\n" + label + "_ATTESTATION_LEAF_MATCH=" + leafMatches + "\n" + label + "_ATTESTATION_EXTENSION_PRESENT=" + extensionPresent + "\nATTESTATION_TRUST=UNVERIFIED\n" + label + "_SIGN_VERIFY=" + valid + "\n" + label + "_SECURITY_LEVEL=" + (Build.VERSION.SDK_INT >= 31 ? Integer.toString(info.getSecurityLevel()) : "LEGACY_HARDWARE_" + info.isInsideSecureHardware());
         } catch (Exception e) { result = label + "=UNVERIFIED_" + e.getClass().getSimpleName(); }
         finally { if (store != null) { try { store.deleteEntry(alias); } catch (Exception e) { return label + "=CLEANUP_FAILED"; } } }
         return result + "\nROLLBACK_PROTECTION=UNVERIFIED";
