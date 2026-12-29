@@ -708,10 +708,17 @@ public class MainActivity extends Activity {
         report.setPadding(padding, padding, padding, padding);
         ScrollView scroll = new ScrollView(this);
         scroll.addView(report);
+        EditText challengeInput = new EditText(this);
+        challengeInput.setHint("Verifier challenge (64 bytes Base64)");
+        challengeInput.setSingleLine(true);
+        LinearLayout diagnosticPanel = new LinearLayout(this);
+        diagnosticPanel.setOrientation(LinearLayout.VERTICAL);
+        diagnosticPanel.addView(challengeInput);
+        diagnosticPanel.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Trust Diagnostics")
-                .setView(scroll)
+                .setView(diagnosticPanel)
                 .setPositiveButton("Refresh", null)
                 .setNeutralButton("Copy", null)
                 .setNegativeButton("Close", null)
@@ -734,6 +741,14 @@ public class MainActivity extends Activity {
         });
 
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            final byte[] seed;
+            try {
+                String input = challengeInput.getText().toString().trim();
+                seed = android.util.Base64.decode(input, android.util.Base64.NO_WRAP);
+                if (seed.length != 64 || !android.util.Base64.encodeToString(seed, 2).equals(input) || java.util.Arrays.equals(java.util.Arrays.copyOfRange(seed,0,32), java.util.Arrays.copyOfRange(seed,32,64))) throw new IllegalArgumentException();
+            } catch (IllegalArgumentException e) { challengeInput.setError("Invalid verifier challenge"); return; }
+            challengeInput.setText("");
+            challengeInput.setEnabled(false);
             v.setEnabled(false);
             copy.setEnabled(false);
             report.setText("Sampling clocks…");
@@ -741,9 +756,15 @@ public class MainActivity extends Activity {
             handler.postDelayed(() -> {
                 TrustBoundaryDiagnostics.ClockSample end = TrustBoundaryDiagnostics.captureClock();
                 report.setText(TrustBoundaryDiagnostics.collect(this, start, end));
-                Cp9Probe.run(this, result -> { if (dialog.isShowing()) report.append("\n" + result); });
-                copy.setEnabled(clipboard != null);
-                v.setEnabled(true);
+                final int[] completed = {0};
+                Cp9Probe.run(this, seed, result -> {
+                    if (!dialog.isShowing()) return;
+                    report.append("\n" + result);
+                    if (++completed[0] == 2) {
+                        report.append("\nDIAGNOSTIC_COMPLETE=true");
+                        copy.setEnabled(clipboard != null);
+                    }
+                });
             }, 200);
         });
     }
