@@ -39,7 +39,7 @@ final class Cp9Probe {
             KeyInfo info = KeyFactory.getInstance("EC", "AndroidKeyStore").getKeySpec(pair.getPrivate(), KeyInfo.class);
             byte[] challenge = new byte[32]; new SecureRandom().nextBytes(challenge);
             Signature sig = Signature.getInstance("SHA256withECDSA"); sig.initSign(pair.getPrivate()); sig.update(challenge); byte[] signed = sig.sign(); sig.initVerify(pair.getPublic()); sig.update(challenge);
-            result = label + "_SIGN_VERIFY=" + sig.verify() + "\n" + label + "_SECURITY_LEVEL=" + (Build.VERSION.SDK_INT >= 31 ? Integer.toString(info.getSecurityLevel()) : "LEGACY_HARDWARE_" + info.isInsideSecureHardware());
+            result = label + "_SIGN_VERIFY=" + sig.verify(signed) + "\n" + label + "_SECURITY_LEVEL=" + (Build.VERSION.SDK_INT >= 31 ? Integer.toString(info.getSecurityLevel()) : "LEGACY_HARDWARE_" + info.isInsideSecureHardware());
         } catch (Exception e) { result = label + "=UNVERIFIED_" + e.getClass().getSimpleName(); }
         finally { if (store != null) { try { store.deleteEntry(alias); } catch (Exception e) { return label + "=CLEANUP_FAILED"; } } }
         return result + "\nROLLBACK_PROTECTION=UNVERIFIED";
