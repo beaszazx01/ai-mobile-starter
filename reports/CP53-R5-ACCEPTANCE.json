@@ -1,0 +1,126 @@
+{
+  "ai_api_calls": 0,
+  "approval_required": true,
+  "architecture_freeze": true,
+  "bridge_first": true,
+  "canonical_merge": false,
+  "checkpoint": "CP53-R5-ACCEPTANCE",
+  "diagnostic": {
+    "approval_recorded": false,
+    "configured": true,
+    "credential_configured": true,
+    "device_verified": false,
+    "external_probe_performed": false,
+    "fixed_safety": {
+      "approval_required": true,
+      "execution_enabled": false,
+      "permitted_cost": 0,
+      "publishing_enabled": false,
+      "watchdog_enabled": false
+    },
+    "mode": "READ_ONLY",
+    "ready": false,
+    "scope": "read-only connector configuration and fixed policy, not device probe"
+  },
+  "execution_enabled": false,
+  "full_project_regression_verified": false,
+  "gates": {
+    "artifact_manifest_integrity": "PASS_59_OF_59_HOST",
+    "bridge_offline_regression": "PASS",
+    "cp35_original_archive": "UNVERIFIED",
+    "cp51_original_archive": "UNVERIFIED",
+    "engine_integrity": "PASS_5_OF_5_HOST",
+    "external_bridge_mcp": "NOT_ACCEPTED",
+    "full_project_regression": "UNVERIFIED_OUTSIDE_RECOVERED_INVENTORY",
+    "gateway_offline_regression": "PASS",
+    "github_backup": "REPORTS_R1_R4_REMOTE_READBACK_VERIFIED",
+    "integration_regression": "PASS_52_OF_52",
+    "legacy_regression": "PASS_200_OF_200",
+    "library_artifact_backup": "PARTIAL_R4_RAW_EVIDENCE_PENDING",
+    "library_base_artifact": "VERIFIED_MATERIALIZED_E25",
+    "library_cp52_final": "VERIFIED_MATERIALIZED",
+    "library_cp53_r4_raw_evidence": "PENDING_USER_UPLOAD",
+    "library_supplement_backup": "VERIFIED_MATERIALIZED_E28",
+    "mcp_diagnostic_readiness": "CONFIGURED_CREDENTIAL_PRESENT_APPROVAL_MISSING_DEVICE_UNVERIFIED_NOT_READY",
+    "mcp_offline_regression": "PASS",
+    "memory_evidence_binding": "OWNER_REPORTED_PASS_3_OF_3_RESTART",
+    "model_router": "OFFLINE_ONLY",
+    "production_acceptance": "HOLD",
+    "production_memory_integration": "PENDING",
+    "production_runtime_attestation": "NOT_INDEPENDENTLY_VERIFIED",
+    "recovered_inventory_host_regression": "PASS_964_EXECUTIONS_98_MODULES",
+    "recovered_inventory_termux_regression": "OWNER_REPORTED_PASS_964_EXECUTIONS_98_MODULES",
+    "recovery_fixture_inventory": "PASS_7_OF_7_HOST",
+    "rust_actual_long_symbol_ranking": "OWNER_REPORTED_PASS_23_15X_TO_39_13X_SYNTHETIC_ONLY",
+    "rust_functional_parity": "OWNER_REPORTED_PASS_4_PAIRS",
+    "rust_performance_advantage": "QUALIFIED_SCOPE_REVIEW_REQUIRED_NO_CONFIG_CHANGE",
+    "rust_planner_acceleration": "NOT_DEMONSTRATED_0_ACTUAL_NATIVE_HITS",
+    "rust_ram_reduction": "NOT_ESTABLISHED_PLUS_324_KIB_COMBINED_MEDIAN",
+    "source_restore_scope": "PASS_RECOVERED_CP52_R2_BUNDLES_AND_PATCH",
+    "supervisor_consultants": "AWAITING_ADVICE",
+    "supervisor_safety": "OWNER_REPORTED_PASS_5_OF_5_NEGATIVE_GATES",
+    "test_only_changes": "PASS",
+    "trusted_device_authority": "UNVERIFIED",
+    "trusted_rollback_anchor": "BLOCKED",
+    "wo158_original_provenance": "UNVERIFIED"
+  },
+  "github_receipts": {
+    "R1": {
+      "blob_sha": "4dfe069e5b3bd45e7634c51a56e4f3471abbd01a",
+      "commit": "d7ae686a379de322b07e815b7567766a4fc7018e",
+      "path": "reports/CP53-R1-HOST.json",
+      "report_sha256": "5190dc5dfeba8326880ef2a595d8e2392d030ec6299b1c3c729a1ab3b5073289"
+    },
+    "R2": {
+      "blob_sha": "c02e09cd114fe6b0ae237f8e78de2623f08ae1ad",
+      "commit": "2130aec372db8989a5380006ffe9c03c9f4a3f57",
+      "path": "reports/CP53-R2-TERMUX.json",
+      "report_sha256": "bddac78adb2c3b250da8eaf431e775d0e547c02735c3857aa5072623b75036a9"
+    },
+    "R3": {
+      "blob_sha": "ecc8545b80ab2b16fc3e0c1366f0d7d0e11c44da",
+      "commit": "295d3d0d1093cb2f2f03ae1e27e780bcc62ae2d8",
+      "path": "reports/CP53-R3-PERFORMANCE.json",
+      "report_sha256": "5d575de4c7d41fcbf9d8b046880d99f9f1079bbbee398effc7381606a3028b14"
+    },
+    "R4": {
+      "blob_sha": "7448ced336e68221c2e29aeca02ce90464df1aae",
+      "commit": "399bacb40583d911908140233a2ccd0a4627a029",
+      "path": "reports/CP53-R4-MEMORY.json",
+      "report_sha256": "0b545771e4a3e5fa34d12bfd5db6f123befda6aa56d6deecf3d2dc52230d23a5"
+    }
+  },
+  "local_first": true,
+  "next_required_artifact": {
+    "independently_verified": false,
+    "name": "CP53-R4-MEMORY-EVIDENCE.zip",
+    "owner_reported_sha256": "801cbcfd06aba721b9319f4e0bbd9415b44a5b17f5d18368b044d218f057f789"
+  },
+  "next_step": "Receive exact R4 evidence ZIP, verify its SHA-256 and all nested manifests and independently recompute raw device benchmark results; close CP53 offline checkpoint if verified. Preserve HOLD for unresolved production authority and provenance.",
+  "paid_api_enabled": false,
+  "parent_checkpoint": "CP53-R4-MEMORY",
+  "parent_checkpoint_report_sha256": "0b545771e4a3e5fa34d12bfd5db6f123befda6aa56d6deecf3d2dc52230d23a5",
+  "performance_decision": {
+    "config_changed": false,
+    "context_ranking": "existing conditional Rust acceleration and Python fallback unchanged",
+    "performance_review_required": true,
+    "planner": "Python path unchanged"
+  },
+  "permitted_cost": 0,
+  "prior_checkpoint_sha256": "d82be047e845f6c84168374473bbfe28b008c972b22ef11749b46ef2249555c5",
+  "production_acceptance": "HOLD",
+  "production_activation": false,
+  "production_memory_integrated": false,
+  "provenance_search": {
+    "exact_original_match_found": false,
+    "proof_of_absence": false,
+    "scope": "targeted Library title search CP51-R12-CONSOLIDATED, CP35-RECOVERY, WO1179-CP35"
+  },
+  "publishing_enabled": false,
+  "report_chain_verified": true,
+  "single_worker": true,
+  "source_commit": "e3c2bfceb7aa982cb268c081f126beed50140659",
+  "source_push": false,
+  "status": "REVIEW_COMPLETE_PENDING_RAW_ARTIFACT",
+  "watchdog_enabled": false
+}
