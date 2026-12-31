@@ -1,0 +1,116 @@
+{
+  "ai_api_calls": 0,
+  "approval_required": true,
+  "architecture_freeze": true,
+  "archive_sha256": {
+    "CP52-R2-E25-CONSOLIDATED.zip": "7fcfad50c45fe4d99f89fd157fa652137ef243b1089455dbe5470182cdfa69ef",
+    "CP52-R2-E28-RECOVERY-SUPPLEMENT.zip": "687d18973e486343bbbe4542a300d37259c63c76752b7b3232427ec479f437ae",
+    "CP52-R2-FINAL.zip": "05305000331392ba13a522f995e7f504c2451fb6a0a6aa9bc866e9a1e75d0358"
+  },
+  "artifact_manifest_counts": {
+    "base": 44,
+    "final": 6,
+    "supplement": 9
+  },
+  "bridge_first": true,
+  "canonical_merge": false,
+  "checkpoint": "CP53-R1-HOST",
+  "compatibility_patch_sha256": "3086aed55e4d2ce931ec00aa8e7b2b4dca850e3212a7a1f34acb6d8f0dc81b9a",
+  "configuration_changed": false,
+  "engine_changed": false,
+  "engine_hashes_verified": 5,
+  "execution_enabled": false,
+  "external_bridge_mcp_accepted": false,
+  "fixture_commit": "06aeddc21bceeb050ee0240ac3395e552152f219",
+  "fixture_inventory": 7,
+  "full_project_regression_verified": false,
+  "groups": {
+    "bridge": {
+      "exit_code": 0,
+      "log_sha256": "a763cf7b44db10420ca039887bb48e25034b7e3c3574b8c396eda295bbc92eac",
+      "module_count": 6,
+      "result": {
+        "errors": [],
+        "expected_failures": 0,
+        "failures": [],
+        "skipped": [],
+        "tests": 42,
+        "unexpected_successes": 0
+      }
+    },
+    "core": {
+      "exit_code": 0,
+      "log_sha256": "ee039086e7e9790b6b40446c23aa9375cba23928541592a418ed5b9c584581c4",
+      "module_count": 43,
+      "result": {
+        "errors": [],
+        "expected_failures": 0,
+        "failures": [],
+        "skipped": [],
+        "tests": 440,
+        "unexpected_successes": 0
+      }
+    },
+    "recovery": {
+      "exit_code": 0,
+      "log_sha256": "d20b8ddf6d54d2d239286a71ad2ad964e64c2b97470ea3316c39bf8a634fe4d6",
+      "module_count": 3,
+      "result": {
+        "errors": [],
+        "expected_failures": 0,
+        "failures": [],
+        "skipped": [],
+        "tests": 27,
+        "unexpected_successes": 0
+      }
+    },
+    "root": {
+      "exit_code": 0,
+      "log_sha256": "f1cddb8d338e9bb6e1e210558f51ef1e2872eb1b77b1d66ad95197fc9122c277",
+      "module_count": 46,
+      "result": {
+        "errors": [],
+        "expected_failures": 0,
+        "failures": [],
+        "skipped": [],
+        "tests": 455,
+        "unexpected_successes": 0
+      }
+    }
+  },
+  "local_first": true,
+  "machine": "x86_64",
+  "new_source_changes": false,
+  "next_checkpoint": "CP53-R2-TERMUX",
+  "original_archive_provenance": "UNVERIFIED",
+  "paid_api_enabled": false,
+  "parent_checkpoint": "CP52-R2-FINAL",
+  "permitted_cost": 0,
+  "production_acceptance": "HOLD",
+  "production_memory_integration": "PENDING",
+  "publishing_enabled": false,
+  "python": "Python 3.13.5",
+  "python_default_recommended": true,
+  "qa_harness_adjustments": [
+    "restore original pinned WO fixtures at legacy relative paths",
+    "use recovery-first import order for unified suites and bridge-first import order for bridge suite",
+    "use original guard unchanged with fork/exec for pinned subprocesses instead of host posix_spawn",
+    "use private host PREFIX with byte-identical installed Python and Git binaries"
+  ],
+  "recovered_inventory_pass": true,
+  "runner_sha256": "9be7e1b490de35063597f103b5ccbb510280f459f6826384e8dfa1b972b75bfd",
+  "rust_native_host_test": "NOT_APPLICABLE_AARCH64_BINARY_X86_64_HOST",
+  "rust_performance_advantage": "NOT_ESTABLISHED",
+  "single_worker": true,
+  "source_commit": "e3c2bfceb7aa982cb268c081f126beed50140659",
+  "source_push": false,
+  "source_restore_verified": true,
+  "status": "RECOVERED_SOURCE_QA_PASS_HOST",
+  "supervisor_consultants": "AWAITING_ADVICE",
+  "target_termux_regression": "PENDING",
+  "test_executions": 964,
+  "test_executions_may_repeat": true,
+  "trusted_device_authority": "UNVERIFIED",
+  "trusted_rollback_anchor": "BLOCKED",
+  "watchdog_enabled": false
+}
