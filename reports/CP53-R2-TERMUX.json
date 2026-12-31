@@ -1,0 +1,105 @@
+{
+  "ai_api_calls": 0,
+  "approval_required": true,
+  "architecture_freeze": true,
+  "archive_sha256": {
+    "CP52-R2-E25-CONSOLIDATED.zip": "7fcfad50c45fe4d99f89fd157fa652137ef243b1089455dbe5470182cdfa69ef",
+    "CP52-R2-E28-RECOVERY-SUPPLEMENT.zip": "687d18973e486343bbbe4542a300d37259c63c76752b7b3232427ec479f437ae",
+    "CP52-R2-FINAL.zip": "05305000331392ba13a522f995e7f504c2451fb6a0a6aa9bc866e9a1e75d0358"
+  },
+  "artifact_reconstruction": "PASS",
+  "bridge_first": true,
+  "canonical_merge": false,
+  "checkpoint": "CP53-R2-TERMUX",
+  "compatibility_patch_sha256": "3086aed55e4d2ce931ec00aa8e7b2b4dca850e3212a7a1f34acb6d8f0dc81b9a",
+  "device": "Samsung Galaxy S22 Ultra (owner context)",
+  "device_log_sha256_reported": true,
+  "evidence_origin": "owner-pasted Termux output of hash-pinned CP53-TERMUX-VERIFY.py",
+  "execution_enabled": false,
+  "external_bridge_mcp_accepted": false,
+  "fixture_commit": "06aeddc21bceeb050ee0240ac3395e552152f219",
+  "full_project_regression_verified": false,
+  "groups": {
+    "bridge": {
+      "exit_code": 0,
+      "log_sha256": "b4d5e6791e09b3c9e984c876ed768c936ce4fc4eb75a7ff3ca3d1935b61e06db",
+      "module_count": 6,
+      "result": {
+        "errors": [],
+        "expected_failures": 0,
+        "failures": [],
+        "skipped": [],
+        "tests": 42,
+        "unexpected_successes": 0
+      }
+    },
+    "core": {
+      "exit_code": 0,
+      "log_sha256": "98e08fc5332a276fdbbac9a86c5b16ed938b2e67aad62ea10ad3dd3ea0818462",
+      "module_count": 43,
+      "result": {
+        "errors": [],
+        "expected_failures": 0,
+        "failures": [],
+        "skipped": [],
+        "tests": 440,
+        "unexpected_successes": 0
+      }
+    },
+    "recovery": {
+      "exit_code": 0,
+      "log_sha256": "a41d2bbdf5e46cf8b9d0f68005bc855ffc23653fc5f898c7489f2b46a6cd0ff8",
+      "module_count": 3,
+      "result": {
+        "errors": [],
+        "expected_failures": 0,
+        "failures": [],
+        "skipped": [],
+        "tests": 27,
+        "unexpected_successes": 0
+      }
+    },
+    "root": {
+      "exit_code": 0,
+      "log_sha256": "d3418213e5188387e934555ad14249e90f7026f36a210cb44e2ca6d03048422e",
+      "module_count": 46,
+      "result": {
+        "errors": [],
+        "expected_failures": 0,
+        "failures": [],
+        "skipped": [],
+        "tests": 455,
+        "unexpected_successes": 0
+      }
+    }
+  },
+  "host_report_sha256": "5190dc5dfeba8326880ef2a595d8e2392d030ec6299b1c3c729a1ab3b5073289",
+  "local_first": true,
+  "machine": "aarch64",
+  "module_count": 98,
+  "next_checkpoint": "CP53-R3-PERFORMANCE",
+  "original_archive_provenance": "UNVERIFIED",
+  "paid_api_enabled": false,
+  "parent_checkpoint": "CP53-R1-HOST",
+  "permitted_cost": 0,
+  "policy_scope": "offline QA configuration, not independent attestation of all device processes",
+  "production_acceptance": "HOLD",
+  "production_memory_integration": "PENDING",
+  "publishing_enabled": false,
+  "python": "3.14.10",
+  "raw_device_logs_independently_retrieved": false,
+  "recovered_inventory_qa": "PASS",
+  "runner_sha256": "9be7e1b490de35063597f103b5ccbb510280f459f6826384e8dfa1b972b75bfd",
+  "rust_performance_advantage": "NOT_ESTABLISHED",
+  "single_worker": true,
+  "source_commit": "e3c2bfceb7aa982cb268c081f126beed50140659",
+  "source_push": false,
+  "status": "OWNER_REPORTED_RECOVERED_INVENTORY_QA_PASS",
+  "supervisor_consultants": "AWAITING_ADVICE",
+  "target_termux_regression": "OWNER_REPORTED_PASS",
+  "test_executions": 964,
+  "test_executions_may_repeat": true,
+  "trusted_device_authority": "UNVERIFIED",
+  "trusted_rollback_anchor": "BLOCKED",
+  "watchdog_enabled": false
+}
