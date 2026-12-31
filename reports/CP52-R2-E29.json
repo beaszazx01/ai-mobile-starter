@@ -1,0 +1,27 @@
+{
+  "ai_api_calls": 0,
+  "approval_required": true,
+  "architecture_freeze": true,
+  "artifacts": {
+    "CP52-R2-E25-CONSOLIDATED.zip": "7fcfad50c45fe4d99f89fd157fa652137ef243b1089455dbe5470182cdfa69ef",
+    "CP52-R2-E28-RECOVERY-SUPPLEMENT.zip": "687d18973e486343bbbe4542a300d37259c63c76752b7b3232427ec479f437ae"
+  },
+  "canonical_merge": false,
+  "checkpoint": "CP52-R2-E29",
+  "execution_enabled": false,
+  "full_project_regression_verified": false,
+  "legacy_regression": "200/200",
+  "memory_restart_readback": "3/3",
+  "paid_api_enabled": false,
+  "permitted_cost": 0,
+  "production_acceptance": "HOLD",
+  "publishing_enabled": false,
+  "recovery_fixture_inventory": "7/7",
+  "rust_functional_parity": "PASS",
+  "rust_performance_advantage": "NOT_ESTABLISHED",
+  "single_worker": true,
+  "source_restore": "PASS",
+  "status": "OFFLINE_QUALIFIED",
+  "supervisor_safety": "PASS",
+  "watchdog_enabled": false
+}
