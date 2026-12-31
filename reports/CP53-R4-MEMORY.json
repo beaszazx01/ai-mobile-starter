@@ -1,0 +1,90 @@
+{
+  "ai_api_calls": 0,
+  "approval_required": true,
+  "architecture_freeze": true,
+  "artifact": {
+    "independently_verified": false,
+    "library_backup": "PENDING_UPLOAD",
+    "name": "CP53-R4-MEMORY-EVIDENCE.zip",
+    "owner_reported_sha256": "801cbcfd06aba721b9319f4e0bbd9415b44a5b17f5d18368b044d218f057f789"
+  },
+  "benchmark_summary_sha256": "1afd2e2013cc68891ba42a8037b08a630a4f8bf32460401c4f9703ed5501e584",
+  "bridge_first": true,
+  "canonical_merge": false,
+  "checkpoint": "CP53-R4-MEMORY",
+  "chief_decision_verified": false,
+  "configuration_changed": false,
+  "evidence_manifest_verified_on_device_reported": true,
+  "evidence_origin": "owner-pasted Termux output from hash-pinned CP53-MEMORY-VERIFY.py",
+  "execution_enabled": false,
+  "full_project_regression_verified": false,
+  "host_smoke": false,
+  "local_first": true,
+  "machine": "aarch64",
+  "memory_records": [
+    {
+      "approval_required": true,
+      "commit": "e3c2bfceb7aa982cb268c081f126beed50140659",
+      "evidence_sha256": "a6d6cea9a147f63322e75eb7702d4cff136a00ff9e934791790e85a141040a84",
+      "execution_enabled": false,
+      "memory_id": "cp53-r2-qa",
+      "permitted_cost": 0,
+      "publishing_enabled": false,
+      "schema_version": 1,
+      "status": "qualification_pass"
+    },
+    {
+      "approval_required": true,
+      "commit": "e3c2bfceb7aa982cb268c081f126beed50140659",
+      "evidence_sha256": "1afd2e2013cc68891ba42a8037b08a630a4f8bf32460401c4f9703ed5501e584",
+      "execution_enabled": false,
+      "memory_id": "cp53-r3-native",
+      "permitted_cost": 0,
+      "publishing_enabled": false,
+      "schema_version": 1,
+      "status": "qualification_pass"
+    },
+    {
+      "approval_required": true,
+      "commit": "e3c2bfceb7aa982cb268c081f126beed50140659",
+      "evidence_sha256": "1afd2e2013cc68891ba42a8037b08a630a4f8bf32460401c4f9703ed5501e584",
+      "execution_enabled": false,
+      "memory_id": "cp53-r3-perf",
+      "permitted_cost": 0,
+      "publishing_enabled": false,
+      "schema_version": 1,
+      "status": "review_required"
+    }
+  ],
+  "negative_gates": {
+    "duplicate_write_rejected": true,
+    "premature_accept_rejected": true,
+    "unauthorized_write_rejected": true,
+    "unsafe_memory_tamper_rejected": true,
+    "wrong_reviewer_rejected": true
+  },
+  "next_checkpoint": "CP53-R5-ACCEPTANCE",
+  "paid_api_enabled": false,
+  "parent_checkpoint": "CP53-R3-PERFORMANCE",
+  "parent_report_sha256": "5d575de4c7d41fcbf9d8b046880d99f9f1079bbbee398effc7381606a3028b14",
+  "permitted_cost": 0,
+  "production_acceptance": "HOLD",
+  "production_memory_integrated": false,
+  "provider_calls_enabled": false,
+  "publishing_enabled": false,
+  "qa_checkpoint_sha256": "a6d6cea9a147f63322e75eb7702d4cff136a00ff9e934791790e85a141040a84",
+  "raw_pair_metrics_recomputed_on_device_reported": true,
+  "restart_readback": 3,
+  "runner_sha256": "f33ff46c558924fa054b1d923677dec4fc995459010199cd6d1833c986264abc",
+  "single_worker": true,
+  "source_commit": "e3c2bfceb7aa982cb268c081f126beed50140659",
+  "source_push": false,
+  "status": "OWNER_REPORTED_OFFLINE_MEMORY_QA_PASS",
+  "supervisor_consultants_missing": [
+    "gemini",
+    "deepseek",
+    "qwen"
+  ],
+  "supervisor_status": "awaiting_advice",
+  "watchdog_enabled": false
+}
