@@ -1,0 +1,127 @@
+{
+  "ai_api_calls": 0,
+  "approval_required": true,
+  "architecture_freeze": true,
+  "binary_bytes": 277736,
+  "binary_sha256": "aac9cb7ff4c9dcb7c6570c07a2113569c79fa1438b68d76ebcaf633cd66cf4e7",
+  "bridge_first": true,
+  "canonical_merge": false,
+  "checkpoint": "CP53-R3-PERFORMANCE",
+  "combined_peak_rss_kib_median": {
+    "native": 26044.0,
+    "python": 25720.0
+  },
+  "configuration_changed": false,
+  "evidence_origin": "owner-pasted Termux output from SHA-pinned CP53-PERFORMANCE-VERIFY.py",
+  "execution_enabled": false,
+  "external_bridge_mcp_accepted": false,
+  "full_project_regression_verified": false,
+  "functional_parity": true,
+  "host_smoke": false,
+  "local_first": true,
+  "machine": "aarch64",
+  "metrics": {
+    "planner": {
+      "dense_reachable": {
+        "native_cold_median_ms": 4.7474,
+        "native_hits_including_probe_or_warmup": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "native_warm_median_ms": 4.0754,
+        "paired_speedup_max": 1.0169,
+        "paired_speedup_median": 1.0078,
+        "paired_speedup_min": 0.9986,
+        "parity": true,
+        "python_cold_median_ms": 4.796,
+        "python_warm_median_ms": 4.106
+      },
+      "sparse_import_heavy": {
+        "native_cold_median_ms": 29.0699,
+        "native_hits_including_probe_or_warmup": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "native_warm_median_ms": 4.0146,
+        "paired_speedup_max": 1.023,
+        "paired_speedup_median": 0.9986,
+        "paired_speedup_min": 0.9955,
+        "parity": true,
+        "python_cold_median_ms": 28.8842,
+        "python_warm_median_ms": 4.0176
+      }
+    },
+    "ranking": {
+      "32768": {
+        "native_hits_including_probe_or_warmup": [
+          48,
+          48,
+          48,
+          48
+        ],
+        "native_warm_median_ms": 0.5118,
+        "paired_speedup_max": 39.3572,
+        "paired_speedup_median": 39.1251,
+        "paired_speedup_min": 38.9837,
+        "parity": true,
+        "python_warm_median_ms": 20.0451
+      },
+      "8192": {
+        "native_hits_including_probe_or_warmup": [
+          48,
+          48,
+          48,
+          48
+        ],
+        "native_warm_median_ms": 0.2195,
+        "paired_speedup_max": 23.2225,
+        "paired_speedup_median": 23.1532,
+        "paired_speedup_min": 23.0767,
+        "parity": true,
+        "python_warm_median_ms": 5.0837
+      }
+    }
+  },
+  "native_runtime_qualified": true,
+  "next_checkpoint": "CP53-R4-MEMORY",
+  "paid_api_enabled": false,
+  "pairs": 4,
+  "parent_checkpoint": "CP53-R2-TERMUX",
+  "parent_report_sha256": "bddac78adb2c3b250da8eaf431e775d0e547c02735c3857aa5072623b75036a9",
+  "performance_review_required": true,
+  "permitted_cost": 0,
+  "planner_actual_native_hits_after_probe": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "planner_peak_rss_kib_median": {
+    "native": 25780.0,
+    "python": 25428.0
+  },
+  "production_acceptance": "HOLD",
+  "production_memory_integration": "PENDING",
+  "publishing_enabled": false,
+  "python": "3.14.10",
+  "qa_checkpoint_sha256": "a6d6cea9a147f63322e75eb7702d4cff136a00ff9e934791790e85a141040a84",
+  "raw_pair_evidence_independently_retrieved": false,
+  "recommendation": {
+    "context_ranking": "retain existing conditional Rust path plus Python fallback; long ASCII multi-term synthetic workload shows large speedup",
+    "planner": "retain existing Python path; no planner acceleration demonstrated",
+    "ram": "Rust combined median peak RSS +324 KiB; no RAM reduction established",
+    "scope": "4 paired runs; synthetic ranking only, not overall system or AI inference speed"
+  },
+  "runner_sha256": "667d9638a2de0287dd417b8544bf9ac185a0072aee0eff680c348336f92fd816",
+  "single_worker": true,
+  "source_commit": "e3c2bfceb7aa982cb268c081f126beed50140659",
+  "source_push": false,
+  "status": "OWNER_REPORTED_FUNCTIONAL_PASS_PERFORMANCE_REVIEW_REQUIRED",
+  "trusted_device_authority": "UNVERIFIED",
+  "trusted_rollback_anchor": "BLOCKED",
+  "watchdog_enabled": false
+}
