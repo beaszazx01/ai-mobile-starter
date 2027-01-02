@@ -7,8 +7,8 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.example.aimobilestarter.cp9diagnostic'
-        minSdk 23
+        applicationId 'com.example.nexos.strongboxprobe'
+        minSdk 31
         targetSdk 35
         versionCode 1
         versionName '1.0'

@@ -1,13 +1,11 @@
 name: Build Android APK
 on:
-  push:
-    branches: [diagnostic/wo1179-cp9]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
-    if: github.ref == 'refs/heads/diagnostic/wo1179-cp9'
+    if: github.ref == 'refs/heads/qa/strongbox-g03-r10-r3-r2'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -25,7 +23,7 @@ jobs:
         run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: cp9-diagnostic-apk
+          name: nexos-strongbox-diagnostic-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 1
